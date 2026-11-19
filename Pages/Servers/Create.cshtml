@@ -1,0 +1,46 @@
+@page
+@model StudyCord.Frontend.Pages.Servers.CreateModel
+@{
+    ViewData["Title"] = "Nieuwe Server Aanmaken";
+}
+
+<div class="modal-overlay">
+    <div class="discord-modal-card">
+        <div class="discord-modal-header">
+            <h2 class="discord-modal-title">Maak je server aan</h2>
+            <p class="discord-modal-subtitle">
+                Je server is de plek waar jij en je studiegenoten kunnen samenwerken, berichten uitwisselen en hulp krijgen van de Study Coach.
+            </p>
+        </div>
+
+        <form method="post" id="createServerForm" novalidate>
+            <div class="discord-modal-body">
+                @* ASP.NET Model Only Validation Summary *@
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                <div class="discord-form-group">
+                    <label asp-for="Input.Name" class="discord-label">SERVERNAAM <span style="color: var(--danger);">*</span></label>
+                    <input asp-for="Input.Name" class="discord-input" placeholder="bijv. Wiskunde B Studiegroep" autocomplete="off" autofocus />
+                    @* ASP.NET Model Validation tag for Name *@
+                    <span asp-validation-for="Input.Name" class="field-validation-error"></span>
+                </div>
+
+                <div class="discord-form-group">
+                    <label asp-for="Input.Description" class="discord-label">OMSCHRIJVING (OPTIONEEL)</label>
+                    <textarea asp-for="Input.Description" class="discord-input" rows="3" placeholder="Korte toelichting of vakomschrijving"></textarea>
+                    @* ASP.NET Model Validation tag for Description *@
+                    <span asp-validation-for="Input.Description" class="field-validation-error"></span>
+                </div>
+            </div>
+
+            <div class="discord-modal-footer">
+                <a asp-page="/Index" class="discord-btn-secondary">Annuleren</a>
+                <button type="submit" class="discord-btn-primary" id="btnSubmitServer">Server Aanmaken</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

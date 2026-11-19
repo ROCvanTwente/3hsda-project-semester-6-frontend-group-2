@@ -1,0 +1,95 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Algemeen - StudyCord";
+    var activeServerName = Request.Query["serverName"].ToString();
+    if (string.IsNullOrEmpty(activeServerName))
+    {
+        activeServerName = "StudyCord Community";
+    }
+}
+
+<!-- Top Header -->
+<div class="top-chat-header">
+    <div class="top-chat-title">
+        <span class="channel-hash">#</span>
+        <span>algemeen</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem; font-weight: normal; margin-left: 12px; border-left: 1px solid #4e5058; padding-left: 12px;">
+            Actieve server: <strong>@activeServerName</strong>
+        </span>
+    </div>
+    <div>
+        <a asp-page="/Servers/Create" class="discord-btn-primary" style="text-decoration: none; font-size: 0.85rem; padding: 6px 14px;">
+            + Server Aanmaken
+        </a>
+    </div>
+</div>
+
+<!-- Chat Messages List -->
+<div class="chat-messages">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert-success-banner">
+            <strong>Gelukt!</strong> @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- Welcome Message Group -->
+    <div class="message-group">
+        <div class="message-avatar" style="background-color: var(--blurple);">SC</div>
+        <div class="message-content-wrapper">
+            <div class="message-header">
+                <span class="message-author">StudyCord Systeem</span>
+                <span class="message-badge">SYSTEEM</span>
+                <span class="message-time">Vandaag om 10:25</span>
+            </div>
+            <div class="message-body">
+                Welkom in <strong>@activeServerName</strong>! Dit is het begin van het <code>#algemeen</code> tekstkanaal.
+            </div>
+            <div class="message-body" style="color: var(--text-muted); font-size: 0.9rem;">
+                Gebruik de knop <strong>+ Server Aanmaken</strong> links in de zijbalk of rechtsboven om een nieuwe server aan te maken met ASP.NET model validation.
+            </div>
+        </div>
+    </div>
+
+    <!-- Study Coach AI Message Group -->
+    <div class="message-group">
+        <div class="message-avatar coach-avatar">🤖</div>
+        <div class="message-content-wrapper">
+            <div class="message-header">
+                <span class="message-author">Study Coach</span>
+                <span class="message-badge bot-badge">AI ASSISTENT</span>
+                <span class="message-time">Vandaag om 10:25</span>
+            </div>
+            <div class="message-body">
+                Hoi Fadi! Ik ben je persoonlijke Study Coach. Je kunt in deze server vragen stellen over wiskunde, programmeren of projectplanning.
+            </div>
+        </div>
+    </div>
+
+    <!-- User Demo Message Group -->
+    <div class="message-group">
+        <div class="message-avatar" style="background-color: #23a55a;">F</div>
+        <div class="message-content-wrapper">
+            <div class="message-header">
+                <span class="message-author">Fadi</span>
+                <span class="message-time">Vandaag om 10:26</span>
+            </div>
+            <div class="message-body">
+                Sprint 1 is live! We hebben zojuist Taak 4 (ERD & UML) en Taak 3 (Database migratie) afgerond.
+            </div>
+            <div class="message-body">
+                Nu testen we Taak 2: de serveraanmaak interface met model validation tags.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chat Input Composer -->
+<div style="padding: 16px 20px 24px 20px; background-color: var(--bg-chat);">
+    <div style="background-color: var(--bg-input); border-radius: 8px; padding: 10px 16px; display: flex; align-items: center; gap: 12px;">
+        <span style="color: var(--text-muted); font-size: 1.2rem; cursor: pointer;">+</span>
+        <input type="text" placeholder="Stuur een bericht naar #algemeen..." style="background: transparent; border: none; outline: none; color: var(--text-header); flex: 1; font-size: 0.95rem;" />
+        <span style="color: var(--text-muted); cursor: pointer;">😊</span>
+    </div>
+</div>

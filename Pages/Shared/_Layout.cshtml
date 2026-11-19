@@ -1,0 +1,100 @@
+﻿<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - StudyCord</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/studycord.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-container">
+        <!-- 1. Left Server Rail (Discord Style) -->
+        <nav class="server-rail" aria-label="Servers en studieruimtes">
+            <a asp-page="/Index" class="server-icon active" title="StudyCord Home" style="background-color: var(--blurple);">
+                <span>SC</span>
+            </a>
+            
+            <div class="server-divider"></div>
+
+            <a asp-page="/Index" asp-route-server="wiskunde" class="server-icon" title="Wiskunde Studiegroep">
+                <span>WIS</span>
+            </a>
+            <a asp-page="/Index" asp-route-server="informatica" class="server-icon" title="Informatica Projecten">
+                <span>INF</span>
+            </a>
+            <a asp-page="/Index" asp-route-server="nederlands" class="server-icon" title="Nederlands Essay">
+                <span>NED</span>
+            </a>
+
+            <!-- '+' Button to trigger Create Server Modal -->
+            <a asp-page="/Servers/Create" class="server-icon add-server-btn" title="Nieuwe Server Aanmaken">
+                <span>+</span>
+            </a>
+        </nav>
+
+        <!-- 2. Channel Sidebar -->
+        <aside class="channel-sidebar">
+            <div class="sidebar-header">
+                <span>StudyCord Community</span>
+                <a asp-page="/Servers/Create" title="Nieuwe server toevoegen" style="color: var(--text-muted); text-decoration: none; font-size: 1.2rem;">+</a>
+            </div>
+
+            <div class="sidebar-channels">
+                <div class="channel-category">TEKSTKANALEN</div>
+                <a asp-page="/Index" class="channel-item active">
+                    <span class="channel-hash">#</span>
+                    <span>algemeen</span>
+                </a>
+                <a asp-page="/Index" class="channel-item">
+                    <span class="channel-hash">#</span>
+                    <span>studie-vragen</span>
+                </a>
+                <a asp-page="/Index" class="channel-item">
+                    <span class="channel-hash">#</span>
+                    <span>huiswerkhulp</span>
+                </a>
+
+                <div class="channel-category" style="margin-top: 12px;">SPRAAKKANALEN</div>
+                <a href="javascript:void(0)" class="channel-item">
+                    <span>🔊</span>
+                    <span>Focus Kamer 1</span>
+                </a>
+                <a href="javascript:void(0)" class="channel-item">
+                    <span>🔊</span>
+                    <span>Groepsoverleg</span>
+                </a>
+
+                <div class="channel-category" style="margin-top: 12px;">AI ASSISTENT</div>
+                <a href="javascript:void(0)" class="channel-item" style="color: #57f287;">
+                    <span>🤖</span>
+                    <span>Study Coach</span>
+                </a>
+            </div>
+
+            <!-- Current User Bar at Bottom -->
+            <div style="background-color: #232428; padding: 10px 14px; display: flex; align-items: center; gap: 10px;">
+                <div style="width: 32px; height: 32px; border-radius: 50%; background: #23a55a; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #fff;">
+                    F
+                </div>
+                <div style="flex: 1; overflow: hidden;">
+                    <div style="font-weight: 600; font-size: 0.85rem; color: #fff;">Fadi</div>
+                    <div style="font-size: 0.75rem; color: #949ba4;">Online</div>
+                </div>
+                <a asp-page="/Servers/Create" class="btn btn-sm btn-outline-light" style="font-size: 0.7rem; border-color: #4e5058;" title="Nieuwe server">+ Server</a>
+            </div>
+        </aside>
+
+        <!-- 3. Main Workspace / Chat / Content Area -->
+        <main class="main-chat-area" role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
