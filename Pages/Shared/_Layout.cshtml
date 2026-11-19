@@ -9,87 +9,227 @@
     <link rel="stylesheet" href="~/css/studycord.css" asp-append-version="true" />
 </head>
 <body>
-    <div class="app-container">
-        <!-- 1. Left Server Rail (Discord Style) -->
-        <nav class="server-rail" aria-label="Servers en studieruimtes">
-            <a asp-page="/Index" class="server-icon active" title="StudyCord Home" style="background-color: var(--blurple);">
-                <span>SC</span>
-            </a>
-            
-            <div class="server-divider"></div>
-
-            <a asp-page="/Index" asp-route-server="wiskunde" class="server-icon" title="Wiskunde Studiegroep">
-                <span>WIS</span>
-            </a>
-            <a asp-page="/Index" asp-route-server="informatica" class="server-icon" title="Informatica Projecten">
-                <span>INF</span>
-            </a>
-            <a asp-page="/Index" asp-route-server="nederlands" class="server-icon" title="Nederlands Essay">
-                <span>NED</span>
+    <div class="studycord-app">
+        <!-- 1. TOP HEADER BAR -->
+        <header class="studycord-topbar">
+            <!-- Brand -->
+            <a asp-page="/Index" class="topbar-brand">
+                <div class="brand-icon">📖</div>
+                <span class="brand-name">StudyCord</span>
             </a>
 
-            <!-- '+' Button to trigger Create Server Modal -->
-            <a asp-page="/Servers/Create" class="server-icon add-server-btn" title="Nieuwe Server Aanmaken">
-                <span>+</span>
-            </a>
-        </nav>
+            <!-- Navigation Tabs -->
+            <nav class="topbar-tabs">
+                <a asp-page="/Index" class="topbar-tab active">Study space</a>
+                <a href="javascript:void(0)" class="topbar-tab">Discover</a>
+                <a href="javascript:void(0)" class="topbar-tab">Shared Files</a>
+            </nav>
 
-        <!-- 2. Channel Sidebar -->
-        <aside class="channel-sidebar">
-            <div class="sidebar-header">
-                <span>StudyCord Community</span>
-                <a asp-page="/Servers/Create" title="Nieuwe server toevoegen" style="color: var(--text-muted); text-decoration: none; font-size: 1.2rem;">+</a>
-            </div>
-
-            <div class="sidebar-channels">
-                <div class="channel-category">TEKSTKANALEN</div>
-                <a asp-page="/Index" class="channel-item active">
-                    <span class="channel-hash">#</span>
-                    <span>algemeen</span>
-                </a>
-                <a asp-page="/Index" class="channel-item">
-                    <span class="channel-hash">#</span>
-                    <span>studie-vragen</span>
-                </a>
-                <a asp-page="/Index" class="channel-item">
-                    <span class="channel-hash">#</span>
-                    <span>huiswerkhulp</span>
-                </a>
-
-                <div class="channel-category" style="margin-top: 12px;">SPRAAKKANALEN</div>
-                <a href="javascript:void(0)" class="channel-item">
-                    <span>🔊</span>
-                    <span>Focus Kamer 1</span>
-                </a>
-                <a href="javascript:void(0)" class="channel-item">
-                    <span>🔊</span>
-                    <span>Groepsoverleg</span>
-                </a>
-
-                <div class="channel-category" style="margin-top: 12px;">AI ASSISTENT</div>
-                <a href="javascript:void(0)" class="channel-item" style="color: #57f287;">
-                    <span>🤖</span>
-                    <span>Study Coach</span>
-                </a>
-            </div>
-
-            <!-- Current User Bar at Bottom -->
-            <div style="background-color: #232428; padding: 10px 14px; display: flex; align-items: center; gap: 10px;">
-                <div style="width: 32px; height: 32px; border-radius: 50%; background: #23a55a; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #fff;">
-                    F
+            <!-- Actions & Profile -->
+            <div class="topbar-actions">
+                <div class="search-box">
+                    <span>🔍</span>
+                    <input type="text" placeholder="Search..." class="search-input" />
                 </div>
-                <div style="flex: 1; overflow: hidden;">
-                    <div style="font-weight: 600; font-size: 0.85rem; color: #fff;">Fadi</div>
-                    <div style="font-size: 0.75rem; color: #949ba4;">Online</div>
-                </div>
-                <a asp-page="/Servers/Create" class="btn btn-sm btn-outline-light" style="font-size: 0.7rem; border-color: #4e5058;" title="Nieuwe server">+ Server</a>
+                <button class="icon-btn" title="Meldingen">🔔</button>
+                <div class="profile-avatar" title="Fadi">Y</div>
             </div>
-        </aside>
+        </header>
 
-        <!-- 3. Main Workspace / Chat / Content Area -->
-        <main class="main-chat-area" role="main">
-            @RenderBody()
-        </main>
+        <!-- 2. WORKSPACE AREA (3 Columns) -->
+        <div class="studycord-workspace">
+            <!-- COLUMN 1: LEFT NAVIGATION SIDEBAR -->
+            <aside class="sidebar-left">
+                <div class="nav-group">
+                    <a asp-page="/Index" class="nav-link-item active">
+                        <span class="nav-link-icon">🏠</span>
+                        <span>Home</span>
+                    </a>
+                    <a href="javascript:void(0)" class="nav-link-item">
+                        <span class="nav-link-icon">✨</span>
+                        <span>Study Coach</span>
+                    </a>
+                    <a href="javascript:void(0)" class="nav-link-item">
+                        <span class="nav-link-icon">👥</span>
+                        <span>Private chats</span>
+                    </a>
+                    <a href="javascript:void(0)" class="nav-link-item">
+                        <span class="nav-link-icon">🔍</span>
+                        <span>Discover</span>
+                    </a>
+                    <a href="javascript:void(0)" class="nav-link-item">
+                        <span class="nav-link-icon">📁</span>
+                        <span>Shared Files</span>
+                    </a>
+                    <a href="javascript:void(0)" class="nav-link-item">
+                        <span class="nav-link-icon">📅</span>
+                        <span>Calendar</span>
+                    </a>
+                </div>
+
+                <!-- MY STUDY ROOMS -->
+                <div class="sidebar-section-header">
+                    <span class="sidebar-section-title">MY STUDY ROOMS</span>
+                    <a asp-page="/Servers/Create" class="add-room-btn" title="Create a study room">+</a>
+                </div>
+
+                <div class="room-list">
+                    <a asp-page="/Index" asp-route-serverName="The Commons" class="room-item active">
+                        <div class="room-badge" style="background-color: var(--room-orange);">TC</div>
+                        <div class="room-details">
+                            <span class="room-name">The Commons</span>
+                            <span class="room-sub">General study chat</span>
+                        </div>
+                    </a>
+                    <a asp-page="/Index" asp-route-serverName="Calculus Corner" class="room-item">
+                        <div class="room-badge" style="background-color: var(--room-green);">CC</div>
+                        <div class="room-details">
+                            <span class="room-name">Calculus Corner</span>
+                            <span class="room-sub">Work through mathematics together</span>
+                        </div>
+                    </a>
+                    <a asp-page="/Index" asp-route-serverName="Code Lab" class="room-item">
+                        <div class="room-badge" style="background-color: var(--room-blue);">CL</div>
+                        <div class="room-details">
+                            <span class="room-name">Code Lab</span>
+                            <span class="room-sub">Projects, programming, and debugging</span>
+                        </div>
+                    </a>
+                    <a asp-page="/Index" asp-route-serverName="Bio Garden" class="room-item">
+                        <div class="room-badge" style="background-color: var(--room-gold);">BG</div>
+                        <div class="room-details">
+                            <span class="room-name">Bio Garden</span>
+                            <span class="room-sub">Biology notes and flashcards</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- + Create a study room -->
+                <a asp-page="/Servers/Create" class="create-room-link">
+                    <span style="font-size: 1.1rem; line-height: 1;">+</span>
+                    <span>Create a study room</span>
+                </a>
+
+                <!-- 4 Day Study Streak Widget -->
+                <div class="streak-card">
+                    <div class="streak-header">
+                        <span>🔥</span>
+                        <span>4 day study streak</span>
+                    </div>
+                    <div class="streak-sub">You focused for 6h 20m this week</div>
+                    <div class="streak-dots">
+                        <div class="streak-dot done" title="Maandag">✓</div>
+                        <div class="streak-dot done" title="Dinsdag">✓</div>
+                        <div class="streak-dot done" title="Woensdag">✓</div>
+                        <div class="streak-dot done" title="Donderdag">✓</div>
+                        <div class="streak-dot" title="Vrijdag">V</div>
+                        <div class="streak-dot" title="Zaterdag">Z</div>
+                        <div class="streak-dot" title="Zondag">Z</div>
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <a href="javascript:void(0)" class="nav-link-item" style="margin-top: 4px;">
+                    <span class="nav-link-icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </aside>
+
+            <!-- COLUMN 2: CENTER CHAT / STUDY ROOM AREA -->
+            <main class="center-room-area" role="main">
+                @RenderBody()
+            </main>
+
+            <!-- COLUMN 3: RIGHT WIDGETS SIDEBAR -->
+            <aside class="sidebar-right">
+                <!-- Find Your Focus Card -->
+                <div class="widget-card">
+                    <div class="widget-header-title">STUDY TOGETHER</div>
+                    <div class="focus-illustration">
+                        💻 🌿 ☕
+                    </div>
+                    <h3 class="focus-title">Find your focus</h3>
+                    <div class="focus-sub">
+                        Start a quiet timer and let your study circle keep you company.
+                    </div>
+                    <button class="btn-start-focus">
+                        <span>⏱️</span>
+                        <span>Start a 50 min block</span>
+                    </button>
+                </div>
+
+                <!-- Studying Now Card -->
+                <div class="widget-card">
+                    <div class="studying-header">
+                        <div class="studying-title-row">
+                            <span class="live-dot"></span>
+                            <span>Studying now</span>
+                        </div>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">4 people</span>
+                    </div>
+
+                    <div class="studying-user-row">
+                        <div class="studying-user-left">
+                            <div class="studying-avatar" style="background-color: #f97316;">M</div>
+                            <div>
+                                <div class="studying-user-name">Maya</div>
+                                <div class="studying-user-task">Calculus</div>
+                            </div>
+                        </div>
+                        <span class="studying-time">23 min</span>
+                    </div>
+
+                    <div class="studying-user-row">
+                        <div class="studying-user-left">
+                            <div class="studying-avatar" style="background-color: #3b82f6;">N</div>
+                            <div>
+                                <div class="studying-user-name">Noah</div>
+                                <div class="studying-user-task">Calculus</div>
+                            </div>
+                        </div>
+                        <span class="studying-time">18 min</span>
+                    </div>
+
+                    <div class="studying-user-row">
+                        <div class="studying-user-left">
+                            <div class="studying-avatar" style="background-color: #10b981;">L</div>
+                            <div>
+                                <div class="studying-user-name">Leo</div>
+                                <div class="studying-user-task">Data structures</div>
+                            </div>
+                        </div>
+                        <span class="studying-time">31 min</span>
+                    </div>
+
+                    <div class="studying-user-row">
+                        <div class="studying-user-left">
+                            <div class="studying-avatar" style="background-color: #eab308;">S</div>
+                            <div>
+                                <div class="studying-user-name">Sarah</div>
+                                <div class="studying-user-task">Biology</div>
+                            </div>
+                        </div>
+                        <span class="studying-time">7 min</span>
+                    </div>
+                </div>
+
+                <!-- NEXT UP Card -->
+                <div>
+                    <div class="widget-header-title" style="margin-bottom: 8px;">NEXT UP</div>
+                    <div class="nextup-card">
+                        <div class="date-badge">
+                            <div>NOV</div>
+                            <div style="font-size: 1.1rem;">18</div>
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; font-size: 0.9rem; color: var(--text-primary);">Focus Friday</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">3:00 PM • 30 mins</div>
+                        </div>
+                        <span style="color: var(--text-muted);">&gt;</span>
+                    </div>
+                </div>
+            </aside>
+        </div>
     </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

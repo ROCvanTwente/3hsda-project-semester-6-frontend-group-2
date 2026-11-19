@@ -1,32 +1,44 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Algemeen - StudyCord";
+    ViewData["Title"] = "The Commons - StudyCord";
     var activeServerName = Request.Query["serverName"].ToString();
     if (string.IsNullOrEmpty(activeServerName))
     {
-        activeServerName = "StudyCord Community";
+        activeServerName = "The Commons";
     }
 }
 
-<!-- Top Header -->
-<div class="top-chat-header">
-    <div class="top-chat-title">
-        <span class="channel-hash">#</span>
-        <span>algemeen</span>
-        <span style="color: var(--text-muted); font-size: 0.85rem; font-weight: normal; margin-left: 12px; border-left: 1px solid #4e5058; padding-left: 12px;">
-            Actieve server: <strong>@activeServerName</strong>
-        </span>
+<!-- Room Header Bar -->
+<div class="room-header-bar">
+    <div class="room-header-left">
+        <span class="room-category-pill">STUDY ROOM</span>
+        <h1 class="room-main-title">@activeServerName</h1>
+        <p class="room-description">A welcoming place to ask questions, share progress, and learn together.</p>
     </div>
-    <div>
-        <a asp-page="/Servers/Create" class="discord-btn-primary" style="text-decoration: none; font-size: 0.85rem; padding: 6px 14px;">
-            + Server Aanmaken
-        </a>
+
+    <div class="room-header-right">
+        <div class="avatar-stack">
+            <div class="stack-avatar" style="background-color: #f97316;">M</div>
+            <div class="stack-avatar" style="background-color: #3b82f6;">N</div>
+            <div class="stack-avatar" style="background-color: #10b981;">L</div>
+            <div class="stack-avatar" style="background-color: #4b5563;">+2</div>
+        </div>
+
+        <button class="btn-pill-action">
+            <span>👥</span>
+            <span>Invite</span>
+        </button>
+
+        <div class="live-pill">
+            <span class="live-dot"></span>
+            <span>Live - 0</span>
+        </div>
     </div>
 </div>
 
-<!-- Chat Messages List -->
-<div class="chat-messages">
+<!-- Room Chat & Feed -->
+<div class="room-feed">
     @if (TempData["SuccessMessage"] != null)
     {
         <div class="alert-success-banner">
@@ -34,62 +46,37 @@
         </div>
     }
 
-    <!-- Welcome Message Group -->
-    <div class="message-group">
-        <div class="message-avatar" style="background-color: var(--blurple);">SC</div>
-        <div class="message-content-wrapper">
-            <div class="message-header">
-                <span class="message-author">StudyCord Systeem</span>
-                <span class="message-badge">SYSTEEM</span>
-                <span class="message-time">Vandaag om 10:25</span>
-            </div>
-            <div class="message-body">
-                Welkom in <strong>@activeServerName</strong>! Dit is het begin van het <code>#algemeen</code> tekstkanaal.
-            </div>
-            <div class="message-body" style="color: var(--text-muted); font-size: 0.9rem;">
-                Gebruik de knop <strong>+ Server Aanmaken</strong> links in de zijbalk of rechtsboven om een nieuwe server aan te maken met ASP.NET model validation.
-            </div>
+    <!-- Welcome Hero Banner (Matching Figma Make) -->
+    <div class="room-welcome-hero">
+        <div class="hero-icon-box">
+            📖
+        </div>
+        <div class="hero-content">
+            <span class="hero-tag">WELCOME TO YOUR ROOM</span>
+            <h2 class="hero-title">Make space for good ideas.</h2>
+            <p class="hero-sub">
+                Share what you're learning, ask for a second pair of eyes, or start a focus block.
+            </p>
         </div>
     </div>
 
-    <!-- Study Coach AI Message Group -->
-    <div class="message-group">
-        <div class="message-avatar coach-avatar">🤖</div>
-        <div class="message-content-wrapper">
-            <div class="message-header">
-                <span class="message-author">Study Coach</span>
-                <span class="message-badge bot-badge">AI ASSISTENT</span>
-                <span class="message-time">Vandaag om 10:25</span>
-            </div>
-            <div class="message-body">
-                Hoi Fadi! Ik ben je persoonlijke Study Coach. Je kunt in deze server vragen stellen over wiskunde, programmeren of projectplanning.
-            </div>
-        </div>
+    <!-- Date Divider -->
+    <div class="date-divider">
+        <span class="date-divider-text">Today</span>
     </div>
 
-    <!-- User Demo Message Group -->
-    <div class="message-group">
-        <div class="message-avatar" style="background-color: #23a55a;">F</div>
-        <div class="message-content-wrapper">
-            <div class="message-header">
-                <span class="message-author">Fadi</span>
-                <span class="message-time">Vandaag om 10:26</span>
-            </div>
-            <div class="message-body">
-                Sprint 1 is live! We hebben zojuist Taak 4 (ERD & UML) en Taak 3 (Database migratie) afgerond.
-            </div>
-            <div class="message-body">
-                Nu testen we Taak 2: de serveraanmaak interface met model validation tags.
-            </div>
-        </div>
+    <!-- Empty Room State -->
+    <div class="empty-room-text">
+        This room is clear. Start a new conversation when you're ready.
     </div>
 </div>
 
-<!-- Chat Input Composer -->
-<div style="padding: 16px 20px 24px 20px; background-color: var(--bg-chat);">
-    <div style="background-color: var(--bg-input); border-radius: 8px; padding: 10px 16px; display: flex; align-items: center; gap: 12px;">
-        <span style="color: var(--text-muted); font-size: 1.2rem; cursor: pointer;">+</span>
-        <input type="text" placeholder="Stuur een bericht naar #algemeen..." style="background: transparent; border: none; outline: none; color: var(--text-header); flex: 1; font-size: 0.95rem;" />
-        <span style="color: var(--text-muted); cursor: pointer;">😊</span>
+<!-- Room Chat Input Bar -->
+<div class="room-input-container">
+    <div class="room-input-bar">
+        <button class="input-clip-btn" title="Attach file">📎</button>
+        <input type="text" class="input-main-field" placeholder="Share something with @activeServerName" />
+        <span class="input-hint-text">Press enter to send • Shift + Enter for a new line</span>
+        <button class="input-send-btn" title="Send message">➤</button>
     </div>
 </div>
