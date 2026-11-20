@@ -1,11 +1,11 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "The Commons - StudyCord";
+    ViewData["Title"] = "StudyCord - Study space";
     var activeServerName = Request.Query["serverName"].ToString();
     if (string.IsNullOrEmpty(activeServerName))
     {
-        activeServerName = "The Commons";
+        activeServerName = "StudyCord";
     }
 }
 
