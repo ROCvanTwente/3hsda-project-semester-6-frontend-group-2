@@ -38,10 +38,10 @@ In het kader van het Kwalificatiedossier (KD) werkproces *De applicatie testen* 
 | :--- | :--- |
 | **Functionaliteit** | Server aanmaken - Succesvolle aanmaak & persistente opslag |
 | **Test ID** | `TEST-SRV-02-POS` |
-| **Actie** | De gebruiker vult een geldige servernaam in (`"StudyCord"`) met omschrijving (`"Centrale studiegroep voor projectleden"`) en klikt op *"Server Aanmaken"*. |
+| **Actie** | De gebruiker vult een geldige servernaam in (`"Examentraining Nederlands"`) met omschrijving (`"Voorbereiding op het centraal examen en tekstbegrip"`) en klikt op *"Server Aanmaken"*. |
 | **Scenario** | Positief scenario: testen of een geldige server correct wordt gevalideerd, opgeslagen via de ASP.NET Core backend in de SQL database, en de gebruiker wordt doorverwezen naar het dashboard. |
 | **Verwacht resultaat** | Het formulier valideert succesvol. De server wordt opgeslagen in `StudyCordDb`, het standaardkanaal `#algemeen` wordt gekoppeld, de gebruiker wordt geredirect naar de hoofdpagina en een groene succesbanner bevestigt de aanmaak. |
-| **Werkelijk resultaat** | **Geslaagd (Passed)**. De browser redirect naar het dashboard met `Actieve server: StudyCord` en de melding *"Gelukt! Server 'StudyCord' is succesvol aangemaakt!"*. |
+| **Werkelijk resultaat** | **Geslaagd (Passed)**. De browser redirect naar het dashboard met `Actieve server: Examentraining Nederlands` en de melding *"Gelukt! Server 'Examentraining Nederlands' is succesvol aangemaakt!"*. |
 | **Aanpassingen** | In de backend is de JSON ReferenceHandler ingesteld op `IgnoreCycles` om circulaire EF Core navigatierelaties netjes te serialiseren. |
 | **Uitvoering** | **Uren:** 0.5 &nbsp;|&nbsp; **Prioriteit:** Hoog &nbsp;|&nbsp; **Door:** Fadi |
 
