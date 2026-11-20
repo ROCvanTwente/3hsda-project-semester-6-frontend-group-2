@@ -1,0 +1,193 @@
+@page
+@model StudyCord.Frontend.Pages.Friends.IndexModel
+@{
+    ViewData["Title"] = "Vrienden - StudyCord";
+}
+
+<!-- FRIENDS TOP SUBBAR -->
+<div class="friends-subbar">
+    <div class="friends-title-wrap">
+        <span>👥</span>
+        <span>Vrienden</span>
+    </div>
+
+    <nav class="friends-tabs">
+        <a asp-page="/Friends/Index" asp-route-activeTab="online" 
+           class="friends-tab @(Model.ActiveTab.ToLower() == "online" ? "active" : "")">
+            <span>Online</span>
+            <span class="friends-badge">@Model.OnlineCount</span>
+        </a>
+
+        <a asp-page="/Friends/Index" asp-route-activeTab="all" 
+           class="friends-tab @(Model.ActiveTab.ToLower() == "all" ? "active" : "")">
+            <span>Alle vrienden</span>
+            <span class="friends-badge">@Model.AcceptedCount</span>
+        </a>
+
+        <a asp-page="/Friends/Index" asp-route-activeTab="pending" 
+           class="friends-tab @(Model.ActiveTab.ToLower() == "pending" ? "active" : "")">
+            <span>In afwachting</span>
+            @if (Model.PendingCount > 0)
+            {
+                <span class="friends-badge" style="background-color: rgba(251, 146, 60, 0.2); color: #fb923c;">@Model.PendingCount</span>
+            }
+        </a>
+
+        <a asp-page="/Friends/Index" asp-route-activeTab="blocked" 
+           class="friends-tab @(Model.ActiveTab.ToLower() == "blocked" ? "active" : "")">
+            <span>Geblokkeerd</span>
+            @if (Model.BlockedCount > 0)
+            {
+                <span class="friends-badge" style="background-color: var(--danger-bg); color: var(--danger);">@Model.BlockedCount</span>
+            }
+        </a>
+
+        <a href="javascript:void(0)" class="btn-add-friend-pill" style="margin-left: 8px;">
+            <span>+</span>
+            <span>Vriend toevoegen</span>
+        </a>
+    </nav>
+</div>
+
+<!-- MAIN FRIENDS CONTENT AREA -->
+<div class="friends-content-area">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert-success-banner">
+            <strong>Gelukt!</strong> @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- Search Box -->
+    <div class="friends-search-box">
+        <span>🔍</span>
+        <input type="text" id="friendSearchInput" 
+               placeholder="Zoek in je vriendenlijst op naam of studievak..." 
+               class="friends-search-input" 
+               autocomplete="off" />
+    </div>
+
+    <!-- Section Header Title -->
+    <div class="friends-count-title">
+        @Model.ActiveTab.ToUpper() VRIENDEN — <span id="displayedCount">@Model.DisplayedFriends.Count</span>
+    </div>
+
+    <!-- Friends List -->
+    @if (Model.DisplayedFriends.Any())
+    {
+        <div class="friends-list" id="friendsListContainer">
+            @foreach (var friend in Model.DisplayedFriends)
+            {
+                var avatarColor = friend.Username switch
+                {
+                    "Maya" => "#f97316",
+                    "Noah" => "#3b82f6",
+                    "Leo" => "#10b981",
+                    "Sarah" => "#eab308",
+                    "Lucas" => "#8b5cf6",
+                    "Emma" => "#ec4899",
+                    _ => "#6366f1"
+                };
+
+                <div class="friend-row" data-name="@friend.Username.ToLower()" data-activity="@friend.Activity.ToLower()">
+                    <div class="friend-info-left">
+                        <div class="friend-avatar-wrap">
+                            <div class="friend-avatar-circle" style="background-color: @avatarColor;">
+                                @friend.Username.Substring(0, 1).ToUpper()
+                            </div>
+                            <span class="status-dot-indicator @(friend.OnlineStatus.ToLower() == "online" ? "online" : "offline")" 
+                                  title="@friend.OnlineStatus"></span>
+                        </div>
+
+                        <div class="friend-meta">
+                            <div class="friend-name">
+                                @friend.Username
+                                @if (friend.FriendshipStatus == "Blocked")
+                                {
+                                    <span style="font-size: 0.7rem; color: var(--danger); margin-left: 6px; font-weight: normal;">(Geblokkeerd)</span>
+                                }
+                                else if (friend.FriendshipStatus == "Pending")
+                                {
+                                    <span style="font-size: 0.7rem; color: #fb923c; margin-left: 6px; font-weight: normal;">(Verzoek in afwachting)</span>
+                                }
+                            </div>
+                            <div class="friend-subtext">@friend.Activity</div>
+                        </div>
+                    </div>
+
+                    <div class="friend-actions-right">
+                        <!-- 1. Stuur privébericht -->
+                        <a asp-page="/Index" title="Stuur privébericht naar @friend.Username" class="friend-action-btn">
+                            <span>💬</span>
+                        </a>
+
+                        <!-- 2. Vriend verwijderen -->
+                        <form method="post" asp-page-handler="Remove" asp-route-friendshipId="@friend.FriendshipId" style="margin: 0;">
+                            <button type="submit" class="friend-action-btn btn-remove" 
+                                    title="Vriend verwijderen"
+                                    onclick="return confirm('Weet je zeker dat je @friend.Username als vriend wilt verwijderen?');">
+                                <span>✕</span>
+                            </button>
+                        </form>
+
+                        <!-- 3. Blokkeren -->
+                        @if (friend.FriendshipStatus != "Blocked")
+                        {
+                            <form method="post" asp-page-handler="Block" asp-route-friendshipId="@friend.FriendshipId" style="margin: 0;">
+                                <button type="submit" class="friend-action-btn btn-block" 
+                                        title="Gebruiker blokkeren"
+                                        onclick="return confirm('Weet je zeker dat je @friend.Username wilt blokkeren?');">
+                                    <span>🚫</span>
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="friends-empty-box">
+            <div style="font-size: 2.2rem; margin-bottom: 12px;">👥</div>
+            <div style="font-weight: 600; font-size: 1.05rem; color: var(--text-primary); margin-bottom: 6px;">
+                Geen vrienden gevonden in deze categorie
+            </div>
+            <div style="font-size: 0.85rem;">
+                Nodig studiegenoten uit of zoek op gebruikersnaam om samen te studeren!
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Snelle client-side zoekfilter
+        const searchInput = document.getElementById('friendSearchInput');
+        const listContainer = document.getElementById('friendsListContainer');
+        const countSpan = document.getElementById('displayedCount');
+
+        if (searchInput && listContainer) {
+            searchInput.addEventListener('input', function () {
+                const query = this.value.toLowerCase().trim();
+                const rows = listContainer.querySelectorAll('.friend-row');
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const name = row.getAttribute('data-name') || '';
+                    const activity = row.getAttribute('data-activity') || '';
+                    if (name.includes(query) || activity.includes(query)) {
+                        row.style.display = 'flex';
+                        visibleCount++;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+
+                if (countSpan) {
+                    countSpan.textContent = visibleCount;
+                }
+            });
+        }
+    </script>
+}

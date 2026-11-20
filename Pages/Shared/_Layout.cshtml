@@ -41,16 +41,20 @@
             <!-- COLUMN 1: LEFT NAVIGATION SIDEBAR -->
             <aside class="sidebar-left">
                 <div class="nav-group">
-                    <a asp-page="/Index" class="nav-link-item active">
+                    <a asp-page="/Index" class="nav-link-item @(ViewContext.RouteData.Values["page"]?.ToString() == "/Index" ? "active" : "")">
                         <span class="nav-link-icon">🏠</span>
                         <span>Home</span>
+                    </a>
+                    <a asp-page="/Friends/Index" class="nav-link-item @(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/Friends") == true ? "active" : "")">
+                        <span class="nav-link-icon">👥</span>
+                        <span>Vrienden</span>
                     </a>
                     <a href="javascript:void(0)" class="nav-link-item">
                         <span class="nav-link-icon">✨</span>
                         <span>Study Coach</span>
                     </a>
                     <a href="javascript:void(0)" class="nav-link-item">
-                        <span class="nav-link-icon">👥</span>
+                        <span class="nav-link-icon">💬</span>
                         <span>Private chats</span>
                     </a>
                     <a href="javascript:void(0)" class="nav-link-item">
