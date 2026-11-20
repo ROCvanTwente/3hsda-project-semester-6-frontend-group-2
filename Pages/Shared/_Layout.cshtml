@@ -41,16 +41,20 @@
             <!-- COLUMN 1: LEFT NAVIGATION SIDEBAR -->
             <aside class="sidebar-left">
                 <div class="nav-group">
-                    <a asp-page="/Index" class="nav-link-item active">
+                    <a asp-page="/Index" class="nav-link-item @(ViewContext.RouteData.Values["page"]?.ToString() == "/Index" ? "active" : "")">
                         <span class="nav-link-icon">🏠</span>
                         <span>Home</span>
+                    </a>
+                    <a asp-page="/Friends/Index" class="nav-link-item @(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/Friends") == true ? "active" : "")">
+                        <span class="nav-link-icon">👥</span>
+                        <span>Vrienden</span>
                     </a>
                     <a href="javascript:void(0)" class="nav-link-item">
                         <span class="nav-link-icon">✨</span>
                         <span>Study Coach</span>
                     </a>
                     <a href="javascript:void(0)" class="nav-link-item">
-                        <span class="nav-link-icon">👥</span>
+                        <span class="nav-link-icon">💬</span>
                         <span>Private chats</span>
                     </a>
                     <a href="javascript:void(0)" class="nav-link-item">
@@ -74,11 +78,18 @@
                 </div>
 
                 <div class="room-list">
-                    <a asp-page="/Index" asp-route-serverName="The Commons" class="room-item active">
-                        <div class="room-badge" style="background-color: var(--room-orange);">TC</div>
+                    <a asp-page="/Index" asp-route-serverName="StudyCord" class="room-item active">
+                        <div class="room-badge" style="background-color: var(--primary-green-dark);">SC</div>
                         <div class="room-details">
-                            <span class="room-name">The Commons</span>
-                            <span class="room-sub">General study chat</span>
+                            <span class="room-name">StudyCord</span>
+                            <span class="room-sub">General study space</span>
+                        </div>
+                    </a>
+                    <a asp-page="/Index" asp-route-serverName="Examentraining Nederlands" class="room-item">
+                        <div class="room-badge" style="background-color: var(--room-orange);">EN</div>
+                        <div class="room-details">
+                            <span class="room-name">Examentraining Nederlands</span>
+                            <span class="room-sub">Tekstbegrip en schrijfvaardigheid</span>
                         </div>
                     </a>
                     <a asp-page="/Index" asp-route-serverName="Calculus Corner" class="room-item">
