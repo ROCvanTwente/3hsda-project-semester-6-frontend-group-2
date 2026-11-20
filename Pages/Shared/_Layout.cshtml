@@ -41,7 +41,7 @@
             <!-- COLUMN 1: LEFT NAVIGATION SIDEBAR -->
             <aside class="sidebar-left">
                 <div class="nav-group">
-                    <a asp-page="/Index" class="nav-link-item @(ViewContext.RouteData.Values["page"]?.ToString() == "/Index" ? "active" : "")">
+                    <a asp-page="/Index" class="nav-link-item @(ViewContext.RouteData.Values["page"]?.ToString() == "/Index" && string.IsNullOrEmpty(Context.Request.Query["dm"]) ? "active" : "")">
                         <span class="nav-link-icon">🏠</span>
                         <span>Home</span>
                     </a>
@@ -53,7 +53,7 @@
                         <span class="nav-link-icon">✨</span>
                         <span>Study Coach</span>
                     </a>
-                    <a href="javascript:void(0)" class="nav-link-item">
+                    <a asp-page="/Index" asp-route-view="chats" class="nav-link-item @(!string.IsNullOrEmpty(Context.Request.Query["dm"]) || Context.Request.Query["view"] == "chats" ? "active" : "")">
                         <span class="nav-link-icon">💬</span>
                         <span>Private chats</span>
                     </a>
@@ -120,6 +120,43 @@
                     <span style="font-size: 1.1rem; line-height: 1;">+</span>
                     <span>Create a study room</span>
                 </a>
+
+                <!-- DIRECT MESSAGES (JOUW PRIVÉCHATS) -->
+                <div class="sidebar-section-header" style="margin-top: 16px;">
+                    <span class="sidebar-section-title">DIRECT MESSAGES</span>
+                    <a asp-page="/Index" asp-route-view="chats" class="add-room-btn" title="Alle privégesprekken">💬</a>
+                </div>
+
+                <div class="room-list">
+                    <a asp-page="/Index" asp-route-dm="Noah" class="room-item @(Context.Request.Query["dm"] == "Noah" ? "active" : "")">
+                        <div class="room-badge" style="background-color: #3b82f6;">N</div>
+                        <div class="room-details">
+                            <span class="room-name">Noah</span>
+                            <span class="room-sub">Wiskunde B • Online</span>
+                        </div>
+                    </a>
+                    <a asp-page="/Index" asp-route-dm="Leo" class="room-item @(Context.Request.Query["dm"] == "Leo" ? "active" : "")">
+                        <div class="room-badge" style="background-color: #10b981;">L</div>
+                        <div class="room-details">
+                            <span class="room-name">Leo</span>
+                            <span class="room-sub">Data structures • Online</span>
+                        </div>
+                    </a>
+                    <a asp-page="/Index" asp-route-dm="Lucas" class="room-item @(Context.Request.Query["dm"] == "Lucas" ? "active" : "")">
+                        <div class="room-badge" style="background-color: #8b5cf6;">L</div>
+                        <div class="room-details">
+                            <span class="room-name">Lucas</span>
+                            <span class="room-sub">Studieruimte • Online</span>
+                        </div>
+                    </a>
+                    <a asp-page="/Index" asp-route-dm="Sanne" class="room-item @(Context.Request.Query["dm"] == "Sanne" ? "active" : "")">
+                        <div class="room-badge" style="background-color: #ec4899;">S</div>
+                        <div class="room-details">
+                            <span class="room-name">Sanne</span>
+                            <span class="room-sub">Engels • Offline</span>
+                        </div>
+                    </a>
+                </div>
 
                 <!-- 4 Day Study Streak Widget -->
                 <div class="streak-card">
