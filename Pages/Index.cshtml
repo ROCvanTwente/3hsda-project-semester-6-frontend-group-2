@@ -1,0 +1,82 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "The Commons - StudyCord";
+    var activeServerName = Request.Query["serverName"].ToString();
+    if (string.IsNullOrEmpty(activeServerName))
+    {
+        activeServerName = "The Commons";
+    }
+}
+
+<!-- Room Header Bar -->
+<div class="room-header-bar">
+    <div class="room-header-left">
+        <span class="room-category-pill">STUDY ROOM</span>
+        <h1 class="room-main-title">@activeServerName</h1>
+        <p class="room-description">A welcoming place to ask questions, share progress, and learn together.</p>
+    </div>
+
+    <div class="room-header-right">
+        <div class="avatar-stack">
+            <div class="stack-avatar" style="background-color: #f97316;">M</div>
+            <div class="stack-avatar" style="background-color: #3b82f6;">N</div>
+            <div class="stack-avatar" style="background-color: #10b981;">L</div>
+            <div class="stack-avatar" style="background-color: #4b5563;">+2</div>
+        </div>
+
+        <button class="btn-pill-action">
+            <span>👥</span>
+            <span>Invite</span>
+        </button>
+
+        <div class="live-pill">
+            <span class="live-dot"></span>
+            <span>Live - 0</span>
+        </div>
+    </div>
+</div>
+
+<!-- Room Chat & Feed -->
+<div class="room-feed">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert-success-banner">
+            <strong>Gelukt!</strong> @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- Welcome Hero Banner (Matching Figma Make) -->
+    <div class="room-welcome-hero">
+        <div class="hero-icon-box">
+            📖
+        </div>
+        <div class="hero-content">
+            <span class="hero-tag">WELCOME TO YOUR ROOM</span>
+            <h2 class="hero-title">Make space for good ideas.</h2>
+            <p class="hero-sub">
+                Share what you're learning, ask for a second pair of eyes, or start a focus block.
+            </p>
+        </div>
+    </div>
+
+    <!-- Date Divider -->
+    <div class="date-divider">
+        <span class="date-divider-text">Today</span>
+    </div>
+
+    <!-- Empty Room State -->
+    <div class="empty-room-text">
+        This room is clear. Start a new conversation when you're ready.
+    </div>
+</div>
+
+<!-- Room Chat Input Bar -->
+<div class="room-input-container">
+    <div class="room-input-bar">
+        <button class="input-clip-btn" title="Attach file">📎</button>
+        <input type="text" class="input-main-field" placeholder="Share something with @activeServerName" />
+        <span class="input-hint-text">Press enter to send • Shift + Enter for a new line</span>
+        <button class="input-send-btn" title="Send message">➤</button>
+    </div>
+</div>

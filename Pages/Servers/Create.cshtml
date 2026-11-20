@@ -1,0 +1,46 @@
+@page
+@model StudyCord.Frontend.Pages.Servers.CreateModel
+@{
+    ViewData["Title"] = "Create a study room - StudyCord";
+}
+
+<div class="modal-overlay">
+    <div class="studycord-modal-card">
+        <div class="studycord-modal-header">
+            <h2 class="studycord-modal-title">Create a study room</h2>
+            <p class="studycord-modal-subtitle">
+                Je studieruimte is de plek waar jij en je studiegenoten kunnen samenwerken, vragen stellen en focussen.
+            </p>
+        </div>
+
+        <form method="post" id="createServerForm" novalidate>
+            <div class="studycord-modal-body">
+                @* ASP.NET Model Only Validation Summary *@
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                <div class="studycord-form-group">
+                    <label asp-for="Input.Name" class="studycord-label">STUDIERUIMTENAAM <span style="color: var(--danger);">*</span></label>
+                    <input asp-for="Input.Name" class="studycord-input" placeholder="bijv. Wiskunde B Studiegroep" autocomplete="off" autofocus />
+                    @* ASP.NET Model Validation tag for Name *@
+                    <span asp-validation-for="Input.Name" class="field-validation-error"></span>
+                </div>
+
+                <div class="studycord-form-group">
+                    <label asp-for="Input.Description" class="studycord-label">OMSCHRIJVING (OPTIONEEL)</label>
+                    <textarea asp-for="Input.Description" class="studycord-input" rows="3" placeholder="Korte toelichting of vakomschrijving"></textarea>
+                    @* ASP.NET Model Validation tag for Description *@
+                    <span asp-validation-for="Input.Description" class="field-validation-error"></span>
+                </div>
+            </div>
+
+            <div class="studycord-modal-footer">
+                <a asp-page="/Index" class="studycord-btn-secondary">Annuleren</a>
+                <button type="submit" class="studycord-btn-primary" id="btnSubmitServer">Studieruimte Aanmaken</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
