@@ -1,82 +1,401 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "StudyCord - Study space";
+    var dmUser = Request.Query["dm"].ToString();
+    var isDm = !string.IsNullOrEmpty(dmUser);
+    var isChatsView = Request.Query["view"] == "chats";
+
     var activeServerName = Request.Query["serverName"].ToString();
     if (string.IsNullOrEmpty(activeServerName))
     {
         activeServerName = "StudyCord";
     }
-}
 
-<!-- Room Header Bar -->
-<div class="room-header-bar">
-    <div class="room-header-left">
-        <span class="room-category-pill">STUDY ROOM</span>
-        <h1 class="room-main-title">@activeServerName</h1>
-        <p class="room-description">A welcoming place to ask questions, share progress, and learn together.</p>
-    </div>
-
-    <div class="room-header-right">
-        <div class="avatar-stack">
-            <div class="stack-avatar" style="background-color: #f97316;">M</div>
-            <div class="stack-avatar" style="background-color: #3b82f6;">N</div>
-            <div class="stack-avatar" style="background-color: #10b981;">L</div>
-            <div class="stack-avatar" style="background-color: #4b5563;">+2</div>
-        </div>
-
-        <button class="btn-pill-action">
-            <span>👥</span>
-            <span>Invite</span>
-        </button>
-
-        <div class="live-pill">
-            <span class="live-dot"></span>
-            <span>Live - 0</span>
-        </div>
-    </div>
-</div>
-
-<!-- Room Chat & Feed -->
-<div class="room-feed">
-    @if (TempData["SuccessMessage"] != null)
+    if (isDm)
     {
-        <div class="alert-success-banner">
-            <strong>Gelukt!</strong> @TempData["SuccessMessage"]
-        </div>
+        ViewData["Title"] = $"Chat met {dmUser} - StudyCord";
+    }
+    else if (isChatsView)
+    {
+        ViewData["Title"] = "Private chats - StudyCord";
+    }
+    else
+    {
+        ViewData["Title"] = $"StudyCord - {activeServerName}";
     }
 
-    <!-- Welcome Hero Banner (Matching Figma Make) -->
-    <div class="room-welcome-hero">
-        <div class="hero-icon-box">
-            📖
-        </div>
-        <div class="hero-content">
-            <span class="hero-tag">WELCOME TO YOUR ROOM</span>
-            <h2 class="hero-title">Make space for good ideas.</h2>
-            <p class="hero-sub">
-                Share what you're learning, ask for a second pair of eyes, or start a focus block.
+    // Controleer of de gebruiker geblokkeerd is
+    var isBlocked = isDm && (dmUser.Equals("Daan", StringComparison.OrdinalIgnoreCase) || 
+                             dmUser.Equals("Emma", StringComparison.OrdinalIgnoreCase));
+
+    var friendColor = dmUser switch
+    {
+        "Maya" => "#f97316",
+        "Noah" => "#3b82f6",
+        "Leo" => "#10b981",
+        "Sarah" => "#eab308",
+        "Lucas" => "#8b5cf6",
+        "Sanne" => "#ec4899",
+        "Daan" => "#ef4444",
+        "Emma" => "#ef4444",
+        _ => "#6366f1"
+    };
+}
+
+@if (isDm)
+{
+    <!-- ==================== 1. SPECIFIC PRIVATE CHAT WITH FRIEND ==================== -->
+    <div class="room-header-bar">
+        <div class="room-header-left">
+            <span class="room-category-pill" style="background-color: rgba(99, 102, 241, 0.15); color: #818cf8; border-color: rgba(99, 102, 241, 0.3);">
+                DIRECT MESSAGE
+            </span>
+            <div style="display: flex; align-items: center; gap: 10px; margin: 4px 0;">
+                <div class="friend-avatar-circle" style="background-color: @friendColor; width: 32px; height: 32px; font-size: 0.85rem;">
+                    @dmUser.Substring(0, 1).ToUpper()
+                </div>
+                <h1 class="room-main-title" style="margin: 0;">@@@dmUser</h1>
+            </div>
+            <p class="room-description">
+                @if (isBlocked)
+                {
+                    <span style="color: var(--danger);">🚫 Deze gebruiker is momenteel geblokkeerd.</span>
+                }
+                else
+                {
+                    <span>Privéchat met @dmUser. Stuur berichten, bespreek opgaven en studeer samen.</span>
+                }
             </p>
         </div>
+
+        <div class="room-header-right">
+            <a asp-page="/Index" asp-route-view="chats" class="btn-pill-action" title="Terug naar overzicht van alle privégesprekken">
+                <span>💬</span>
+                <span>Alle chats</span>
+            </a>
+
+            <a asp-page="/Friends/Index" class="btn-pill-action" title="Naar vriendenlijst">
+                <span>👥</span>
+                <span>Vrienden</span>
+            </a>
+
+            <div class="live-pill">
+                <span class="live-dot" style="@(isBlocked ? "background-color: #ef4444;" : "")"></span>
+                <span>@(isBlocked ? "Geblokkeerd" : "Online")</span>
+            </div>
+        </div>
     </div>
 
-    <!-- Date Divider -->
-    <div class="date-divider">
-        <span class="date-divider-text">Today</span>
+    <!-- Direct Chat Feed -->
+    <div class="room-feed" id="chatFeedContainer">
+        @if (isBlocked)
+        {
+            <div class="alert-error-banner" style="margin: 10px 0;">
+                <span style="font-size: 1.2rem;">🚫</span>
+                <div>
+                    <strong>Gebruiker is geblokkeerd:</strong> Je kunt geen privéberichten meer sturen naar of ontvangen van @dmUser. 
+                    Ga naar de <a asp-page="/Friends/Index" asp-route-activeTab="blocked" style="color: #fff; text-decoration: underline;">Geblokkeerd</a> tab om de blokkade op te heffen.
+                </div>
+            </div>
+        }
+
+        <!-- Welcome Hero Banner -->
+        <div class="room-welcome-hero">
+            <div class="hero-icon-box" style="background-color: @friendColor; color: #fff;">
+                @dmUser.Substring(0, 1).ToUpper()
+            </div>
+            <div class="hero-content">
+                <span class="hero-tag">DIRECT CHAT MET @dmUser.ToUpper()</span>
+                <h2 class="hero-title">Dit is het begin van je chatgeschiedenis met @dmUser.</h2>
+                <p class="hero-sub">
+                    Stuur een bericht om samen te studeren, vragen te stellen over opdrachten of aantekeningen uit te wisselen.
+                </p>
+            </div>
+        </div>
+
+        <!-- Date Divider -->
+        <div class="date-divider">
+            <span class="date-divider-text">Vandaag</span>
+        </div>
+
+        <!-- Messages List: Slechts 1 natuurlijke voorbeeldchat (Noah) en voor de rest schoon/natuurlijk -->
+        <div id="messagesList" style="display: flex; flex-direction: column; gap: 14px;">
+            @if (dmUser.Equals("Noah", StringComparison.OrdinalIgnoreCase))
+            {
+                <!-- De enige natuurlijke voorbeeldchat voor demonstratie -->
+                <div class="chat-message-row">
+                    <div class="friend-avatar-circle" style="background-color: #3b82f6; width: 36px; height: 36px;">N</div>
+                    <div class="chat-message-bubble">
+                        <div class="chat-message-sender">Noah <span class="chat-message-time">09:15</span></div>
+                        <div class="chat-message-text">Hoi Fadi! Ben je al bezig met de voorbereiding voor Wiskunde B?</div>
+                    </div>
+                </div>
+                <div class="chat-message-row own-message">
+                    <div class="chat-message-bubble own">
+                        <div class="chat-message-sender">Jij (Fadi) <span class="chat-message-time">09:18</span></div>
+                        <div class="chat-message-text">Ja, ik ben nu bezig met goniometrie oefenexamens!</div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <!-- Alle andere chats zijn schoon en natuurlijk zonder neppe voorbeeldgesprekken -->
+                <div class="empty-room-text" id="emptyNotice">
+                    Nog geen eerdere berichten met @dmUser. Stuur een bericht om het gesprek te starten!
+                </div>
+            }
+        </div>
     </div>
 
-    <!-- Empty Room State -->
-    <div class="empty-room-text">
-        This room is clear. Start a new conversation when you're ready.
+    <!-- Direct Chat Input Bar -->
+    <div class="room-input-container">
+        <div class="room-input-bar">
+            <button class="input-clip-btn" title="Attach file" @(isBlocked ? "disabled" : "")>📎</button>
+            <input type="text" id="liveChatMessageInput" class="input-main-field" 
+                   placeholder="@(isBlocked ? "Je kunt geen berichten sturen naar een geblokkeerde gebruiker." : $"Stuur een privébericht naar @{dmUser}...")" 
+                   @(isBlocked ? "disabled" : "") 
+                   autocomplete="off" />
+            <span class="input-hint-text">Druk op Enter om te versturen</span>
+            <button id="liveChatSendBtn" class="input-send-btn" title="Verstuur bericht" @(isBlocked ? "disabled" : "")>➤</button>
+        </div>
     </div>
-</div>
 
-<!-- Room Chat Input Bar -->
-<div class="room-input-container">
-    <div class="room-input-bar">
-        <button class="input-clip-btn" title="Attach file">📎</button>
-        <input type="text" class="input-main-field" placeholder="Share something with @activeServerName" />
-        <span class="input-hint-text">Press enter to send • Shift + Enter for a new line</span>
-        <button class="input-send-btn" title="Send message">➤</button>
+    <script>
+        const chatInput = document.getElementById('liveChatMessageInput');
+        const sendBtn = document.getElementById('liveChatSendBtn');
+        const messagesList = document.getElementById('messagesList');
+        const feedContainer = document.getElementById('chatFeedContainer');
+        const emptyNotice = document.getElementById('emptyNotice');
+
+        function sendMessage() {
+            if (!chatInput) return;
+            const text = chatInput.value.trim();
+            if (!text) return;
+
+            if (emptyNotice) {
+                emptyNotice.style.display = 'none';
+            }
+
+            const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const newMsg = document.createElement('div');
+            newMsg.className = 'chat-message-row own-message';
+            newMsg.innerHTML = `
+                <div class="chat-message-bubble own">
+                    <div class="chat-message-sender">Jij (Fadi) <span class="chat-message-time">${timeNow}</span></div>
+                    <div class="chat-message-text">${escapeHtml(text)}</div>
+                </div>
+            `;
+
+            messagesList.appendChild(newMsg);
+            chatInput.value = '';
+            feedContainer.scrollTop = feedContainer.scrollHeight;
+        }
+
+        if (chatInput && sendBtn) {
+            sendBtn.addEventListener('click', sendMessage);
+            chatInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        }
+
+        function escapeHtml(str) {
+            const d = document.createElement('div');
+            d.textContent = str;
+            return d.innerHTML;
+        }
+    </script>
+}
+else if (isChatsView)
+{
+    <!-- ==================== 2. OVERZICHTSLIJST VAN AL JE PRIVÉCHATS ==================== -->
+    <div class="room-header-bar">
+        <div class="room-header-left">
+            <span class="room-category-pill" style="background-color: rgba(99, 102, 241, 0.15); color: #818cf8; border-color: rgba(99, 102, 241, 0.3);">
+                DIRECT MESSAGES
+            </span>
+            <h1 class="room-main-title">Private chats</h1>
+            <p class="room-description">Overzicht van je privégesprekken met studiegenoten.</p>
+        </div>
+
+        <div class="room-header-right">
+            <a asp-page="/Friends/Index" class="btn-pill-action" title="Nieuwe vrienden toevoegen of bekijken">
+                <span>👥</span>
+                <span>Vriendenlijst</span>
+            </a>
+        </div>
     </div>
-</div>
+
+    <div class="room-feed">
+        <!-- Hero Card -->
+        <div class="room-welcome-hero">
+            <div class="hero-icon-box" style="background-color: #2a3431; color: var(--primary-green);">
+                💬
+            </div>
+            <div class="hero-content">
+                <span class="hero-tag">JOUW PRIVÉGESPREKKEN</span>
+                <h2 class="hero-title">Blijf in contact met je studiegenoten.</h2>
+                <p class="hero-sub">
+                    Klik op een gesprek hieronder om direct verder te praten, vragen te stellen of aantekeningen te delen.
+                </p>
+            </div>
+        </div>
+
+        <!-- Section Title -->
+        <div class="friends-count-title" style="margin-top: 10px;">
+            OPENSTAANDE CHATS — @Model.ActiveChats.Count
+        </div>
+
+        <!-- Chat List Rows -->
+        @if (Model.ActiveChats.Any())
+        {
+            <div class="friends-list">
+                @foreach (var chat in Model.ActiveChats)
+                {
+                    var avatarColor = chat.Username switch
+                    {
+                        "Maya" => "#f97316",
+                        "Noah" => "#3b82f6",
+                        "Leo" => "#10b981",
+                        "Sarah" => "#eab308",
+                        "Lucas" => "#8b5cf6",
+                        "Sanne" => "#ec4899",
+                        _ => "#6366f1"
+                    };
+
+                    <div class="friend-row" style="background-color: var(--bg-card); margin-bottom: 8px; border-radius: 10px; padding: 14px 18px;">
+                        <div class="friend-info-left" style="gap: 16px;">
+                            <div class="friend-avatar-wrap" style="width: 44px; height: 44px;">
+                                <div class="friend-avatar-circle" style="background-color: @avatarColor; width: 44px; height: 44px; font-size: 1rem;">
+                                    @chat.Username.Substring(0, 1).ToUpper()
+                                </div>
+                                <span class="status-dot-indicator @(chat.OnlineStatus.ToLower() == "online" ? "online" : "offline")" 
+                                      style="width: 12px; height: 12px;"></span>
+                            </div>
+
+                            <div class="friend-meta">
+                                <div class="friend-name" style="font-size: 1rem; display: flex; align-items: center; gap: 8px;">
+                                    <span>@chat.Username</span>
+                                    <span style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted);">
+                                        @(chat.OnlineStatus.ToLower() == "online" ? "• Online" : "• Offline")
+                                    </span>
+                                </div>
+                                <div class="friend-subtext" style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 2px;">
+                                    @if (!string.IsNullOrEmpty(chat.LastMessage))
+                                    {
+                                        <span style="color: #cbd5e1;">@chat.LastMessage</span>
+                                    }
+                                    else
+                                    {
+                                        <span style="color: var(--text-muted); font-style: italic;">Geen recente berichten • Klik om gesprek te starten</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="friend-actions-right">
+                            @if (!string.IsNullOrEmpty(chat.LastMessageTime))
+                            {
+                                <span style="font-size: 0.75rem; color: var(--text-muted); margin-right: 8px;">@chat.LastMessageTime</span>
+                            }
+
+                            <a asp-page="/Index" asp-route-dm="@chat.Username" class="btn-action-pill btn-action-add" style="text-decoration: none; padding: 8px 16px;">
+                                <span>💬</span>
+                                <span>Chat openen</span>
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="friends-empty-box">
+                <div style="font-size: 2.2rem; margin-bottom: 12px;">💬</div>
+                <div style="font-weight: 600; font-size: 1.05rem; color: var(--text-primary); margin-bottom: 6px;">
+                    Nog geen privégesprekken
+                </div>
+                <div style="font-size: 0.85rem;">
+                    Voeg eerst vrienden toe in de vriendenlijst om een privégesprek met hen te starten.
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <!-- ==================== 3. REGULAR STUDY SPACE ROOM ==================== -->
+    <div class="room-header-bar">
+        <div class="room-header-left">
+            <span class="room-category-pill">STUDY ROOM</span>
+            <h1 class="room-main-title">@activeServerName</h1>
+            <p class="room-description">A welcoming place to ask questions, share progress, and learn together.</p>
+        </div>
+
+        <div class="room-header-right">
+            <div class="avatar-stack">
+                <div class="stack-avatar" style="background-color: #f97316;">M</div>
+                <div class="stack-avatar" style="background-color: #3b82f6;">N</div>
+                <div class="stack-avatar" style="background-color: #10b981;">L</div>
+                <div class="stack-avatar" style="background-color: #4b5563;">+2</div>
+            </div>
+
+            <button class="btn-pill-action">
+                <span>👥</span>
+                <span>Invite</span>
+            </button>
+
+            <div class="live-pill">
+                <span class="live-dot"></span>
+                <span>Live - 0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Room Chat & Feed -->
+    <div class="room-feed">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert-success-banner">
+                <strong>Gelukt!</strong> @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <!-- Welcome Hero Banner -->
+        <div class="room-welcome-hero">
+            <div class="hero-icon-box">
+                📖
+            </div>
+            <div class="hero-content">
+                <span class="hero-tag">WELCOME TO YOUR ROOM</span>
+                <h2 class="hero-title">Make space for good ideas.</h2>
+                <p class="hero-sub">
+                    Share what you're learning, ask for a second pair of eyes, or start a focus block.
+                </p>
+            </div>
+        </div>
+
+        <!-- Date Divider -->
+        <div class="date-divider">
+            <span class="date-divider-text">Today</span>
+        </div>
+
+        <!-- Empty Room State -->
+        <div class="empty-room-text">
+            This room is clear. Start a new conversation when you're ready.
+        </div>
+    </div>
+
+    <!-- Room Chat Input Bar -->
+    <div class="room-input-container">
+        <div class="room-input-bar">
+            <button class="input-clip-btn" title="Attach file">📎</button>
+            <input type="text" class="input-main-field" placeholder="Share something with @activeServerName" />
+            <span class="input-hint-text">Press enter to send • Shift + Enter for a new line</span>
+            <button class="input-send-btn" title="Send message">➤</button>
+        </div>
+    </div>
+}
