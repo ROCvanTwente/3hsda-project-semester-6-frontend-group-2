@@ -1526,3 +1526,93 @@ body {
   background-color: #b82e33;
   box-shadow: 0 0 14px rgba(218, 55, 60, 0.45);
 }
+
+
+/* USER STORY 09 - CHANNEL MESSAGES */
+.channel-selector-label {
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.channel-selector {
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 12px;
+    min-width: 180px;
+}
+
+.message-feed {
+    min-height: 0;
+}
+
+.messages-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.message-input-bar {
+    align-items: center;
+}
+
+.message-input {
+    resize: none;
+    min-height: 36px;
+    max-height: 140px;
+    padding: 8px 0;
+}
+
+.message-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.message-action-button {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.72rem;
+    padding: 2px 0;
+}
+
+.message-action-button:hover {
+    color: var(--primary-green);
+    text-decoration: underline;
+}
+
+.message-delete-button:hover {
+    color: var(--danger);
+}
+
+.message-edited-label {
+    color: var(--text-muted);
+    font-size: 0.68rem;
+    font-weight: 400;
+}
+
+.message-error {
+    min-height: 18px;
+    margin: 6px 4px 0;
+    color: var(--danger);
+    font-size: 0.8rem;
+}
+
+@media (max-width: 700px) {
+    .room-header-right {
+        flex-wrap: wrap;
+    }
+
+    .message-input-bar .input-hint-text {
+        display: none;
+    }
+
+    .channel-selector {
+        min-width: 130px;
+    }
+}

@@ -1,0 +1,169 @@
+@model StudyCord.Frontend.Pages.IndexModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    var selectedChannel = Model.Channels.FirstOrDefault(channel => channel.Id == Model.SelectedChannelId);
+    var activeServerName = Context.Request.Query["serverName"].ToString();
+    if (string.IsNullOrEmpty(activeServerName))
+    {
+        activeServerName = "StudyCord";
+    }
+}
+
+    <div class="room-header-bar">
+        <div class="room-header-left">
+            <span class="room-category-pill">TEXT CHANNEL</span>
+            <h1 class="room-main-title">@(selectedChannel?.ServerName ?? activeServerName)</h1>
+            <p class="room-description">
+                @if (selectedChannel != null)
+                {
+                    <span>Messages in #@selectedChannel.Name</span>
+                }
+                else
+                {
+                    <span>Select or create a server with a text channel first.</span>
+                }
+            </p>
+        </div>
+
+        @if (Model.Channels.Count > 0)
+        {
+            <div class="room-header-right">
+                <div class="live-pill">
+                    <span class="live-dot"></span>
+                    <span>Live chat</span>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="chat-workspace">
+    @if (Model.Channels.Count > 0)
+    {
+        <nav class="channel-navigation" aria-label="Text channels">
+            @foreach (var serverGroup in Model.Channels.GroupBy(channel => new { channel.ServerId, channel.ServerName }))
+            {
+                <section class="channel-server-group">
+                    <div class="channel-server-heading">
+                        <span>@serverGroup.Key.ServerName</span>
+                        @if (Model.CanModerateChannel && selectedChannel?.ServerId == serverGroup.Key.ServerId)
+                        {
+                            <button type="button" class="channel-add-button" data-create-channel data-server-id="@serverGroup.Key.ServerId" title="Create channel" aria-label="Create channel">+</button>
+                        }
+                    </div>
+                    @foreach (var channel in serverGroup)
+                    {
+                        <div class="channel-nav-item">
+                            <a class="channel-nav-link @(channel.Id == Model.SelectedChannelId ? "active" : "")"
+                               asp-page="/Index" asp-route-channelId="@channel.Id">
+                                <span class="channel-hash">#</span>
+                                <span>@channel.Name</span>
+                            </a>
+                            @if (Model.CanModerateChannel && channel.Id == Model.SelectedChannelId)
+                            {
+                                <button type="button" class="channel-edit-button" data-edit-channel="@channel.Id"
+                                        data-channel-name="@channel.Name" title="Edit channel" aria-label="Edit channel">✎</button>
+                                <button type="button" class="channel-delete-button" data-delete-channel="@channel.Id"
+                                        title="Delete channel" aria-label="Delete channel">×</button>
+                            }
+                        </div>
+                    }
+                </section>
+            }
+        </nav>
+    }
+
+    <div class="chat-main-column">
+    @if (selectedChannel == null)
+    {
+        <div class="room-feed">
+            <div class="room-welcome-hero">
+                <div class="hero-icon-box">💬</div>
+                <div class="hero-content">
+                    <span class="hero-tag">MESSAGES</span>
+                    <h2 class="hero-title">No accessible text channel yet</h2>
+                    <p class="hero-sub">Create a server first. StudyCord will automatically create a #general text channel.</p>
+                    <a asp-page="/Servers/Create" class="studycord-btn-primary" style="display: inline-block; width: fit-content; margin-top: 14px; text-decoration: none;">Create server</a>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="room-feed message-feed" id="chatFeedContainer">
+            <div class="room-welcome-hero">
+                <div class="hero-icon-box">💬</div>
+                <div class="hero-content">
+                    <span class="hero-tag">#@selectedChannel.Name</span>
+                    <h2 class="hero-title">Welcome to #@selectedChannel.Name</h2>
+                    <p class="hero-sub">Share questions, progress, and ideas with other members of this server.</p>
+                </div>
+            </div>
+
+            <div class="date-divider">
+                <span class="date-divider-text">Messages</span>
+            </div>
+
+            <div id="messagesList" class="messages-list" style="display: flex; flex-direction: column; gap: 3px;">
+                @if (Model.Messages.Count == 0)
+                {
+                    <div class="empty-room-text" id="emptyNotice">There are no messages yet. Start the conversation!</div>
+                }
+                @foreach (var message in Model.Messages)
+                {
+                    var canManageMessage = message.UserId == Model.CurrentUserId || Model.CanModerateChannel;
+                    <article class="chat-message-row @(message.UserId == Model.CurrentUserId ? "own-message" : "")"
+                             data-message-id="@message.Id" data-user-id="@message.UserId" data-sent-at="@message.SentAt.ToString("O")" data-raw-content="@message.Content">
+                        <div class="chat-message-bubble @(message.UserId == Model.CurrentUserId ? "own" : "")">
+                            <div class="chat-message-sender">
+                                @message.Username
+                                <time class="chat-message-time" datetime="@message.SentAt.ToString("O")">@message.SentAt.ToLocalTime().ToString("HH:mm")</time>
+                            </div>
+                            <div class="chat-message-text" data-message-content>@message.Content@if (message.EditedAt.HasValue) { <span class="message-edited-inline">(edited)</span> }</div>
+                        </div>
+                        @if (canManageMessage)
+                        {
+                            <div class="message-actions">
+                                <button type="button" class="message-menu-trigger" aria-label="Message options" aria-expanded="false">···</button>
+                                <div class="message-menu" hidden>
+                                    <button type="button" data-edit-message="@message.Id">Edit message</button>
+                                    <button type="button" class="danger" data-delete-message="@message.Id">Delete message</button>
+                                </div>
+                            </div>
+                        }
+                    </article>
+                }
+            </div>
+        </div>
+
+        <div class="room-input-container">
+            <form class="room-input-bar message-input-bar" id="messageForm">
+                <textarea id="messageInput" class="input-main-field message-input" rows="1" maxlength="2000"
+                          placeholder="Message #@selectedChannel.Name" aria-label="Enter a message"></textarea>
+                <span class="input-hint-text">Enter to send · Shift + Enter for a new line</span>
+                <button type="submit" id="sendMessageButton" class="input-send-btn" title="Send message" aria-label="Send message">➤</button>
+            </form>
+            <p id="messageError" class="message-error" role="alert" aria-live="polite"></p>
+        </div>
+            <div id="chatActionModal" class="chat-modal-backdrop" hidden>
+                <section class="chat-modal" role="dialog" aria-modal="true" aria-labelledby="chatModalTitle">
+                    <h2 id="chatModalTitle"></h2>
+                    <p id="chatModalDescription"></p>
+                    <textarea id="chatModalInput" rows="4" maxlength="2000" hidden></textarea>
+                    <div class="chat-modal-actions">
+                        <button type="button" id="chatModalCancel" class="chat-modal-cancel">Cancel</button>
+                        <button type="button" id="chatModalConfirm" class="chat-modal-confirm">Confirm</button>
+                    </div>
+                </section>
+            </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@10.0.0/dist/browser/signalr.min.js"></script>
+        <div id="channelChatConfig"
+             data-channel-id="@Model.SelectedChannelId"
+             data-current-user-id="@Model.CurrentUserId"
+             data-can-moderate="@Model.CanModerateChannel.ToString().ToLowerInvariant()"
+             data-api-base-url="@(Configuration["ApiUrl"] ?? "http://localhost:5065/")"
+             hidden></div>
+        <script src="~/js/chat/channel-chat.js" asp-append-version="true"></script>
+    }
+    </div>
+    </div>

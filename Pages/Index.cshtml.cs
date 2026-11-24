@@ -16,8 +16,13 @@ public class IndexModel : PageModel
     }
 
     public List<ChatFriendViewModel> ActiveChats { get; set; } = new();
+    public List<ChatChannelViewModel> Channels { get; set; } = new();
+    public List<ChatMessageViewModel> Messages { get; set; } = new();
+    public int? SelectedChannelId { get; set; }
+    public int CurrentUserId { get; set; }
+    public bool CanModerateChannel { get; set; }
 
-    public async Task OnGetAsync()
+    public async Task OnGetAsync(string? serverName, int? channelId)
     {
         try
         {
@@ -38,6 +43,55 @@ public class IndexModel : PageModel
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Kan vrienden niet ophalen voor privéchat lijst.");
+        }
+
+        try
+        {
+            var client = _httpClientFactory.CreateClient("StudyCordApi");
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var channelsResponse = await client.GetAsync("api/channels");
+            if (channelsResponse.IsSuccessStatusCode)
+            {
+                var channelsJson = await channelsResponse.Content.ReadAsStringAsync();
+                Channels = JsonSerializer.Deserialize<List<ChatChannelViewModel>>(channelsJson, options) ?? new();
+            }
+
+            if (!string.IsNullOrWhiteSpace(serverName))
+            {
+                var matchingChannels = Channels
+                    .Where(channel => channel.ServerName.Equals(serverName, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                if (matchingChannels.Count > 0)
+                {
+                    Channels = matchingChannels;
+                }
+            }
+
+            SelectedChannelId = channelId.HasValue && Channels.Any(channel => channel.Id == channelId.Value)
+                ? channelId
+                : Channels.FirstOrDefault()?.Id;
+
+            var activeChannel = Channels.FirstOrDefault(channel => channel.Id == SelectedChannelId);
+            if (activeChannel != null)
+            {
+                CurrentUserId = activeChannel.CurrentUserId;
+                CanModerateChannel = activeChannel.CanModerate;
+            }
+
+            if (SelectedChannelId.HasValue)
+            {
+                var messagesResponse = await client.GetAsync($"api/messages/channel/{SelectedChannelId.Value}");
+                if (messagesResponse.IsSuccessStatusCode)
+                {
+                    var messagesJson = await messagesResponse.Content.ReadAsStringAsync();
+                    Messages = JsonSerializer.Deserialize<List<ChatMessageViewModel>>(messagesJson, options) ?? new();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Kan chatkanalen of berichten niet ophalen.");
         }
 
         if (!ActiveChats.Any())
@@ -81,4 +135,29 @@ public class ChatFriendViewModel
     public string Activity { get; set; } = string.Empty;
     public string LastMessage { get; set; } = string.Empty;
     public string LastMessageTime { get; set; } = string.Empty;
+}
+
+
+public class ChatChannelViewModel
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Type { get; set; } = "Text";
+    public int ServerId { get; set; }
+    public string ServerName { get; set; } = string.Empty;
+    public int CurrentUserId { get; set; }
+    public bool CanModerate { get; set; }
+}
+
+public class ChatMessageViewModel
+{
+    public int Id { get; set; }
+    public int ChannelId { get; set; }
+    public int UserId { get; set; }
+    public string Username { get; set; } = string.Empty;
+    public string Content { get; set; } = string.Empty;
+    public DateTime SentAt { get; set; }
+    public DateTime? EditedAt { get; set; }
+    public bool IsOwnMessage { get; set; }
+    public bool CanManage { get; set; }
 }
