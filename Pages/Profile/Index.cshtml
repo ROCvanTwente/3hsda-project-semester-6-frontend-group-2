@@ -1,0 +1,493 @@
+@page
+@model StudyCord.Frontend.Pages.Profile.IndexModel
+@{
+    ViewData["Title"] = "Mijn Profiel & Status - StudyCord";
+    
+    // Status color helper
+    string GetStatusColor(string? status) => status?.ToLower() switch
+    {
+        "online" => "#22c55e",
+        "afwezig" => "#f59e0b",
+        "niet storen" => "#ef4444",
+        "onzichtbaar" => "#6b7280",
+        _ => "#22c55e"
+    };
+
+    string GetStatusText(string? status) => status?.ToLower() switch
+    {
+        "online" => "Online",
+        "afwezig" => "Afwezig",
+        "niet storen" => "Niet storen",
+        "onzichtbaar" => "Onzichtbaar (verschijnt als Offline)",
+        _ => "Online"
+    };
+}
+
+<div class="profile-page-container">
+    <!-- SUBBAR / BREADCRUMB -->
+    <div class="profile-subbar">
+        <div class="profile-subbar-title">
+            <span class="subbar-icon">👤</span>
+            <div>
+                <h1 class="subbar-heading">Gebruikersprofiel &amp; Status beheren</h1>
+                <p class="subbar-subheading">Pas je gebruikersnaam, profielfoto, persoonlijke status en beschikbaarheid aan.</p>
+            </div>
+        </div>
+        <div class="profile-subbar-actions">
+            <a asp-page="/Index" class="btn-back-home">
+                <span>←</span>
+                <span>Terug naar Studieruimte</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- NOTIFICATIE BANNERS -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="profile-alert profile-alert-success" id="successBanner">
+            <span class="alert-icon">✓</span>
+            <div>
+                <strong>Gelukt!</strong> @TempData["SuccessMessage"]
+            </div>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">✕</button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="profile-alert profile-alert-error" id="errorBanner">
+            <span class="alert-icon">⚠️</span>
+            <div>
+                <strong>Foutmelding:</strong> @TempData["ErrorMessage"]
+            </div>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">✕</button>
+        </div>
+    }
+
+    <!-- MAIN TWO-COLUMN WORKSPACE -->
+    <div class="profile-grid">
+        <!-- LINKERKOLOM: LIVE PROFIEL PREVIEW KAART -->
+        <div class="profile-col-preview">
+            <div class="profile-card-preview">
+                <!-- BANNER -->
+                <div class="card-banner">
+                    <span class="banner-badge">PROFIEL PREVIEW</span>
+                </div>
+
+                <!-- AVATAR & STATUS BADGE -->
+                <div class="avatar-container">
+                    <div class="avatar-large" id="avatarPreviewContainer">
+                        @if (!string.IsNullOrEmpty(Model.Profile.AvatarUrl))
+                        {
+                            <img src="@Model.GetFullAvatarUrl(Model.Profile.AvatarUrl)" alt="@Model.Profile.Username" id="liveAvatarImg" class="avatar-img-round" />
+                        }
+                        else
+                        {
+                            <div class="avatar-fallback" id="liveAvatarFallback">
+                                @(string.IsNullOrEmpty(Model.Profile.Username) ? "F" : Model.Profile.Username.Substring(0, 1).ToUpper())
+                            </div>
+                        }
+                    </div>
+                    <!-- Status dot badge op avatar -->
+                    <span class="status-indicator-badge" id="previewStatusBadge" 
+                          style="background-color: @GetStatusColor(Model.Profile.AvailabilityStatus);"
+                          title="Status: @Model.Profile.AvailabilityStatus"></span>
+                </div>
+
+                <!-- USER DETAILS PREVIEW -->
+                <div class="preview-info">
+                    <h2 class="preview-username" id="previewUsername">@Model.Profile.Username</h2>
+                    <span class="preview-handle" id="previewHandle">&#64;@(Model.Profile.Username?.ToLower())</span>
+
+                    <!-- Status Text Pill -->
+                    <div class="preview-status-pill" id="previewStatusPill">
+                        <span class="status-dot-small" id="previewStatusDot" style="background-color: @GetStatusColor(Model.Profile.AvailabilityStatus);"></span>
+                        <span id="previewStatusLabel">@GetStatusText(Model.Profile.AvailabilityStatus)</span>
+                    </div>
+
+                    <!-- Custom status quote -->
+                    <div class="preview-custom-status" id="previewCustomStatusBox">
+                        <span class="status-quote-icon">💬</span>
+                        <span id="previewCustomStatusText">
+                            @(string.IsNullOrWhiteSpace(Model.Profile.CustomStatus) ? "Geen persoonlijke status ingesteld" : Model.Profile.CustomStatus)
+                        </span>
+                    </div>
+
+                    <hr class="preview-divider" />
+
+                    <!-- Studie & Bio sectie -->
+                    <div class="preview-meta-section">
+                        <div class="meta-item">
+                            <span class="meta-label">📚 STUDIERICHTING / VAK:</span>
+                            <span class="meta-value" id="previewStudySubject">
+                                @(string.IsNullOrWhiteSpace(Model.Profile.StudySubject) ? "Niet opgegeven" : Model.Profile.StudySubject)
+                            </span>
+                        </div>
+
+                        <div class="meta-item">
+                            <span class="meta-label">📝 OVER MIJ (BIO):</span>
+                            <p class="meta-bio" id="previewBio">
+                                @(string.IsNullOrWhiteSpace(Model.Profile.Bio) ? "Nog geen biografie ingevuld." : Model.Profile.Bio)
+                            </p>
+                        </div>
+
+                        <div class="meta-item">
+                            <span class="meta-label">📅 LID SINDS:</span>
+                            <span class="meta-value-muted">@Model.Profile.CreatedAt.ToString("dd MMMM yyyy")</span>
+                        </div>
+                    </div>
+
+                    <!-- Acceptatiecriterium 6 highlight box -->
+                    <div class="preview-visibility-notice" id="visibilityNotice">
+                        @if (Model.Profile.AvailabilityStatus == "Onzichtbaar")
+                        {
+                            <div class="notice-invisible">
+                                <span class="notice-icon">👻</span>
+                                <div>
+                                    <strong>Onzichtbare modus actief:</strong> Je wordt voor andere gebruikers als <em>Offline</em> weergegeven, maar hebt zelf volledige toegang.
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="notice-visible">
+                                <span class="notice-icon">👁️</span>
+                                <div>
+                                    <strong>Zichtbaarheid:</strong> Je bent nu zichtbaar als <em>@Model.Profile.AvailabilityStatus</em> voor alle vrienden en studiegroepen.
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RECHTERKOLOM: FORMULIEREN (PROFIEL, STATUS & FOTO) -->
+        <div class="profile-col-forms">
+            <!-- SECTIE 1: BESCHIKBAARHEIDSSTATUS & PERSOONLIJKE STATUS (T-02.4, T-02.5, T-02.6) -->
+            <form method="post" asp-page-handler="UpdateProfile" id="profileForm" class="profile-settings-form">
+                <div class="settings-card">
+                    <div class="settings-card-header">
+                        <div class="header-icon-wrap" style="background-color: rgba(52, 211, 153, 0.15); color: #34d399;">
+                            📶
+                        </div>
+                        <div>
+                            <h3 class="settings-card-title">1. Beschikbaarheidsstatus &amp; Persoonlijke status</h3>
+                            <p class="settings-card-desc">Kies hoe je beschikbaarheid wordt getoond aan anderen en voeg een eigen statusbericht toe.</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card-body">
+                        <label class="form-section-label">KIES JE BESCHIKBAARHEIDSSTATUS</label>
+                        <div class="status-options-grid">
+                            <!-- Optie 1: Online -->
+                            <label class="status-option-label @(Model.AvailabilityStatus == "Online" ? "selected" : "")">
+                                <input type="radio" asp-for="AvailabilityStatus" value="Online" class="status-radio-input" onchange="handleStatusChange('Online')" />
+                                <div class="status-option-card">
+                                    <div class="status-option-top">
+                                        <span class="status-circle" style="background-color: #22c55e;"></span>
+                                        <span class="status-name">Online</span>
+                                    </div>
+                                    <span class="status-desc">Je bent actief en zichtbaar voor al je studiegenoten.</span>
+                                </div>
+                            </label>
+
+                            <!-- Optie 2: Afwezig -->
+                            <label class="status-option-label @(Model.AvailabilityStatus == "Afwezig" ? "selected" : "")">
+                                <input type="radio" asp-for="AvailabilityStatus" value="Afwezig" class="status-radio-input" onchange="handleStatusChange('Afwezig')" />
+                                <div class="status-option-card">
+                                    <div class="status-option-top">
+                                        <span class="status-circle" style="background-color: #f59e0b;"></span>
+                                        <span class="status-name">Afwezig</span>
+                                    </div>
+                                    <span class="status-desc">Tijdelijk even niet achter je beeldscherm.</span>
+                                </div>
+                            </label>
+
+                            <!-- Optie 3: Niet storen -->
+                            <label class="status-option-label @(Model.AvailabilityStatus == "Niet storen" ? "selected" : "")">
+                                <input type="radio" asp-for="AvailabilityStatus" value="Niet storen" class="status-radio-input" onchange="handleStatusChange('Niet storen')" />
+                                <div class="status-option-card">
+                                    <div class="status-option-top">
+                                        <span class="status-circle" style="background-color: #ef4444;"></span>
+                                        <span class="status-name">Niet storen</span>
+                                    </div>
+                                    <span class="status-desc">Geen meldingen tonen, gefocust aan het blokken.</span>
+                                </div>
+                            </label>
+
+                            <!-- Optie 4: Onzichtbaar -->
+                            <label class="status-option-label @(Model.AvailabilityStatus == "Onzichtbaar" ? "selected" : "")">
+                                <input type="radio" asp-for="AvailabilityStatus" value="Onzichtbaar" class="status-radio-input" onchange="handleStatusChange('Onzichtbaar')" />
+                                <div class="status-option-card">
+                                    <div class="status-option-top">
+                                        <span class="status-circle" style="background-color: #6b7280;"></span>
+                                        <span class="status-name">Onzichtbaar</span>
+                                    </div>
+                                    <span class="status-desc">Je lijkt offline voor iedereen, maar kunt StudyCord gewoon gebruiken.</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Persoonlijke status (Task 2.4) -->
+                        <div class="form-group" style="margin-top: 18px;">
+                            <label asp-for="CustomStatus" class="form-label">
+                                <span>PERSOONLIJKE STATUS (WAT BEN JE AAN HET DOEN?)</span>
+                                <span class="char-counter" id="customStatusCounter">0/100</span>
+                            </label>
+                            <div class="input-with-icon">
+                                <span class="input-icon">💭</span>
+                                <input type="text" asp-for="CustomStatus" id="inputCustomStatus" 
+                                       class="form-control-dark" 
+                                       placeholder="Bijv. Wiskunde B examenopgaven oefenen of Calculus samenvatten..." 
+                                       maxlength="100" 
+                                       oninput="updateCustomStatusPreview(this.value)" />
+                            </div>
+                            <span class="form-hint">Deze status wordt zichtbaar onder je gebruikersnaam bij chats en de vriendenlijst.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTIE 2: GEBRUIKERSGEGEVENS & STUDIERICHTING (T-02.1, T-02.2, T-02.7) -->
+                <div class="settings-card" style="margin-top: 20px;">
+                    <div class="settings-card-header">
+                        <div class="header-icon-wrap" style="background-color: rgba(59, 130, 246, 0.15); color: #60a5fa;">
+                            📝
+                        </div>
+                        <div>
+                            <h3 class="settings-card-title">2. Gebruikersgegevens &amp; Studie-informatie</h3>
+                            <p class="settings-card-desc">Pas je unieke gebruikersnaam, studierichting en overige profielgegevens aan.</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card-body">
+                        <!-- Gebruikersnaam (Task 2.2) -->
+                        <div class="form-group">
+                            <label asp-for="Username" class="form-label">GEBRUIKERSNAAM (3 TOT 50 TEKENS) *</label>
+                            <div class="input-with-icon">
+                                <span class="input-icon">&#64;</span>
+                                <input type="text" asp-for="Username" id="inputUsername" 
+                                       class="form-control-dark" 
+                                       placeholder="Bijv. Fadi, Alex, Noah..." 
+                                       required minlength="3" maxlength="50" 
+                                       oninput="updateUsernamePreview(this.value)" />
+                            </div>
+                            <span asp-validation-for="Username" class="text-danger small"></span>
+                            <span class="form-hint">Je gebruikersnaam moet uniek zijn en wordt gebruikt om je te vinden en toe te voegen als vriend.</span>
+                        </div>
+
+                        <!-- E-mailadres (Read-only) -->
+                        <div class="form-group">
+                            <label class="form-label">E-MAILADRES (GEKOPPELD AAN ACCOUNT)</label>
+                            <input type="text" value="@Model.Profile.Email" class="form-control-dark" disabled style="opacity: 0.65; cursor: not-allowed;" />
+                            <span class="form-hint">E-mailadres kan niet direct gewijzigd worden via het profiel.</span>
+                        </div>
+
+                        <!-- Studierichting -->
+                        <div class="form-group">
+                            <label asp-for="StudySubject" class="form-label">STUDIERICHTING / ACTIEVE VAKKEN</label>
+                            <div class="input-with-icon">
+                                <span class="input-icon">🎓</span>
+                                <input type="text" asp-for="StudySubject" id="inputStudySubject" 
+                                       class="form-control-dark" 
+                                       placeholder="Bijv. Informatica &amp; Wiskunde B, Bedrijfskunde, Rechten..." 
+                                       maxlength="100" 
+                                       oninput="updateSubjectPreview(this.value)" />
+                            </div>
+                        </div>
+
+                        <!-- Biografie / Over mij -->
+                        <div class="form-group">
+                            <label asp-for="Bio" class="form-label">
+                                <span>OVER MIJ (BIO)</span>
+                                <span class="char-counter" id="bioCounter">0/500</span>
+                            </label>
+                            <textarea asp-for="Bio" id="inputBio" 
+                                      class="form-control-dark form-textarea" 
+                                      rows="3" 
+                                      placeholder="Vertel iets over jezelf, je studie en waar je aan werkt..." 
+                                      maxlength="500" 
+                                      oninput="updateBioPreview(this.value)"></textarea>
+                        </div>
+
+                        <!-- Opslaan knop -->
+                        <div class="form-actions-bar">
+                            <button type="submit" id="btnSaveProfile" class="btn-save-profile">
+                                <span class="btn-icon">💾</span>
+                                <span>Profiel &amp; Status opslaan</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <!-- SECTIE 3: PROFIELFOTO UPLOADEN (T-02.3) -->
+            <div class="settings-card" style="margin-top: 20px;">
+                <div class="settings-card-header">
+                    <div class="header-icon-wrap" style="background-color: rgba(245, 158, 11, 0.15); color: #fbbf24;">
+                        🖼️
+                    </div>
+                    <div>
+                        <h3 class="settings-card-title">3. Profielfoto uploaden &amp; beheren</h3>
+                        <p class="settings-card-desc">Upload een afbeelding (.png, .jpg, .jpeg, .webp, .gif) tot maximaal 5 MB.</p>
+                    </div>
+                </div>
+
+                <div class="settings-card-body">
+                    <form method="post" asp-page-handler="UploadAvatar" enctype="multipart/form-data" class="avatar-upload-form">
+                        <div class="avatar-upload-row">
+                            <div class="upload-dropzone" id="avatarDropzone">
+                                <input type="file" asp-for="AvatarFile" id="avatarFileInput" accept=".png,.jpg,.jpeg,.webp,.gif" class="file-input-hidden" onchange="previewAvatarFile(this)" />
+                                <label for="avatarFileInput" class="upload-dropzone-label">
+                                    <span class="upload-icon">📁</span>
+                                    <span class="upload-main-text" id="uploadFilenameText">Klik om een foto te kiezen</span>
+                                    <span class="upload-sub-text">PNG, JPG, JPEG, WEBP of GIF (max 5 MB)</span>
+                                </label>
+                            </div>
+
+                            <div class="avatar-actions-btns">
+                                <button type="submit" id="btnUploadAvatar" class="btn-upload-avatar">
+                                    <span>⬆️</span>
+                                    <span>Nieuwe foto uploaden</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    @if (!string.IsNullOrEmpty(Model.Profile.AvatarUrl))
+                    {
+                        <div class="remove-avatar-section">
+                            <form method="post" asp-page-handler="RemoveAvatar" onsubmit="return confirm('Weet je zeker dat je je profielfoto wilt verwijderen en wilt terugzetten naar standaard?');">
+                                <button type="submit" id="btnRemoveAvatar" class="btn-remove-avatar">
+                                    <span>🗑️</span>
+                                    <span>Profielfoto verwijderen (terugzetten naar standaard)</span>
+                                </button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Live preview handlers
+        function handleStatusChange(status) {
+            // Update labels and active class on cards
+            document.querySelectorAll('.status-option-label').forEach(lbl => {
+                const radio = lbl.querySelector('input[type="radio"]');
+                if (radio && radio.value === status) {
+                    lbl.classList.add('selected');
+                } else {
+                    lbl.classList.remove('selected');
+                }
+            });
+
+            const badge = document.getElementById('previewStatusBadge');
+            const dot = document.getElementById('previewStatusDot');
+            const label = document.getElementById('previewStatusLabel');
+            const notice = document.getElementById('visibilityNotice');
+
+            let color = '#22c55e';
+            let text = 'Online';
+
+            if (status === 'Afwezig') {
+                color = '#f59e0b';
+                text = 'Afwezig';
+                notice.innerHTML = `
+                    <div class="notice-visible">
+                        <span class="notice-icon">🟡</span>
+                        <div><strong>Zichtbaarheid:</strong> Je bent nu zichtbaar als <em>Afwezig</em> voor alle vrienden en studiegroepen.</div>
+                    </div>`;
+            } else if (status === 'Niet storen') {
+                color = '#ef4444';
+                text = 'Niet storen';
+                notice.innerHTML = `
+                    <div class="notice-visible">
+                        <span class="notice-icon">🔴</span>
+                        <div><strong>Zichtbaarheid:</strong> Je bent nu zichtbaar als <em>Niet storen</em> (stilte-modus voor meldingen).</div>
+                    </div>`;
+            } else if (status === 'Onzichtbaar') {
+                color = '#6b7280';
+                text = 'Onzichtbaar (verschijnt als Offline)';
+                notice.innerHTML = `
+                    <div class="notice-invisible">
+                        <span class="notice-icon">👻</span>
+                        <div><strong>Onzichtbare modus actief:</strong> Je wordt voor andere gebruikers als <em>Offline</em> weergegeven, maar hebt zelf volledige toegang.</div>
+                    </div>`;
+            } else {
+                color = '#22c55e';
+                text = 'Online';
+                notice.innerHTML = `
+                    <div class="notice-visible">
+                        <span class="notice-icon">👁️</span>
+                        <div><strong>Zichtbaarheid:</strong> Je bent nu zichtbaar als <em>Online</em> voor alle vrienden en studiegroepen.</div>
+                    </div>`;
+            }
+
+            if (badge) badge.style.backgroundColor = color;
+            if (dot) dot.style.backgroundColor = color;
+            if (label) label.textContent = text;
+        }
+
+        function updateUsernamePreview(val) {
+            const trimmed = val ? val.trim() : '';
+            const unameElem = document.getElementById('previewUsername');
+            const handleElem = document.getElementById('previewHandle');
+            const fallbackElem = document.getElementById('liveAvatarFallback');
+
+            if (unameElem) unameElem.textContent = trimmed || 'Fadi';
+            if (handleElem) handleElem.textContent = '@@' + (trimmed.toLowerCase() || 'fadi');
+            if (fallbackElem) fallbackElem.textContent = (trimmed || 'F').substring(0, 1).toUpperCase();
+        }
+
+        function updateCustomStatusPreview(val) {
+            const textElem = document.getElementById('previewCustomStatusText');
+            const counter = document.getElementById('customStatusCounter');
+            if (textElem) {
+                textElem.textContent = val && val.trim() ? val.trim() : 'Geen persoonlijke status ingesteld';
+            }
+            if (counter) {
+                counter.textContent = (val ? val.length : 0) + '/100';
+            }
+        }
+
+        function updateSubjectPreview(val) {
+            const elem = document.getElementById('previewStudySubject');
+            if (elem) elem.textContent = val && val.trim() ? val.trim() : 'Niet opgegeven';
+        }
+
+        function updateBioPreview(val) {
+            const elem = document.getElementById('previewBio');
+            const counter = document.getElementById('bioCounter');
+            if (elem) elem.textContent = val && val.trim() ? val.trim() : 'Nog geen biografie ingevuld.';
+            if (counter) counter.textContent = (val ? val.length : 0) + '/500';
+        }
+
+        function previewAvatarFile(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const textElem = document.getElementById('uploadFilenameText');
+                if (textElem) textElem.textContent = file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const container = document.getElementById('avatarPreviewContainer');
+                    container.innerHTML = `<img src="${e.target.result}" class="avatar-img-round" alt="Voorbeeld" />`;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Initialize counters on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const cs = document.getElementById('inputCustomStatus');
+            if (cs) updateCustomStatusPreview(cs.value);
+            const bio = document.getElementById('inputBio');
+            if (bio) updateBioPreview(bio.value);
+        });
+    </script>
+}

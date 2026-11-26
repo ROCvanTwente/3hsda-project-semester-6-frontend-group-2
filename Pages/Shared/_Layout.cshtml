@@ -32,7 +32,13 @@
                     <input type="text" placeholder="Search..." class="search-input" />
                 </div>
                 <button class="icon-btn" title="Meldingen">🔔</button>
-                <div class="profile-avatar" title="Fadi">Y</div>
+                <a asp-page="/Profile/Index" class="topbar-profile-link" id="topbarProfileLink" title="Mijn Profiel &amp; Statusinstellingen">
+                    <div class="topbar-avatar-badge-wrap">
+                        <div class="topbar-avatar-circle" id="topbarAvatarContainer">F</div>
+                        <span class="topbar-status-dot" id="topbarStatusDot" title="Status: Online"></span>
+                    </div>
+                    <span class="topbar-username-text" id="topbarUsername">Fadi</span>
+                </a>
             </div>
         </header>
 
@@ -176,10 +182,27 @@
                     </div>
                 </div>
 
+                <!-- USER CONTROL PANEL (Discord-style) -->
+                <div class="sidebar-user-panel">
+                    <a asp-page="/Profile/Index" class="sidebar-user-info" title="Profiel &amp; Status beheren">
+                        <div class="sidebar-avatar-wrap">
+                            <div class="sidebar-avatar-circle" id="sidebarAvatarContainer">F</div>
+                            <span class="sidebar-status-dot" id="sidebarStatusDot" style="background-color: #22c55e;"></span>
+                        </div>
+                        <div class="sidebar-user-details">
+                            <span class="sidebar-username" id="sidebarUsername">Fadi</span>
+                            <span class="sidebar-user-status" id="sidebarUserStatus">Online</span>
+                        </div>
+                    </a>
+                    <div class="sidebar-user-actions">
+                        <a asp-page="/Profile/Index" class="sidebar-action-btn" title="Profielinstellingen">⚙️</a>
+                    </div>
+                </div>
+
                 <!-- Settings -->
-                <a href="javascript:void(0)" class="nav-link-item" style="margin-top: 4px;">
+                <a asp-page="/Profile/Index" class="nav-link-item @(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/Profile") == true ? "active" : "")" style="margin-top: 4px;">
                     <span class="nav-link-icon">⚙️</span>
-                    <span>Settings</span>
+                    <span>Profielinstellingen</span>
                 </a>
             </aside>
 
