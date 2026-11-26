@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using StudyCord.Frontend.Services;
 
 namespace StudyCord.Frontend.Pages.Profile;
 
@@ -109,6 +110,21 @@ public class IndexModel : PageModel
 
             if (response.IsSuccessStatusCode)
             {
+                var updatedJson = await response.Content.ReadAsStringAsync();
+                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                var updatedProfile = JsonSerializer.Deserialize<ProfileDto>(updatedJson, options);
+                if (updatedProfile != null && !string.IsNullOrWhiteSpace(updatedProfile.Token))
+                {
+                    var expires = updatedProfile.ExpiresAtUtc ?? DateTime.UtcNow.AddHours(8);
+                    await AuthCookieHelper.SignInAsync(
+                        HttpContext,
+                        updatedProfile.UserId,
+                        updatedProfile.Username,
+                        updatedProfile.Email,
+                        updatedProfile.Token,
+                        expires);
+                }
+
                 TempData["SuccessMessage"] = "Je profielgegevens en beschikbaarheidsstatus zijn succesvol opgeslagen!";
                 return RedirectToPage();
             }
@@ -246,6 +262,65 @@ public class IndexModel : PageModel
         return RedirectToPage();
     }
 
+    public async Task<IActionResult> OnPostChangePasswordAsync(
+        string currentPassword,
+        string newPassword,
+        string confirmNewPassword)
+    {
+        if (string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword))
+        {
+            TempData["ErrorMessage"] = "Vul zowel je huidige als je nieuwe wachtwoord in.";
+            return RedirectToPage();
+        }
+
+        if (newPassword != confirmNewPassword)
+        {
+            TempData["ErrorMessage"] = "De nieuwe wachtwoorden komen niet overeen.";
+            return RedirectToPage();
+        }
+
+        try
+        {
+            var client = _httpClientFactory.CreateClient("StudyCordApi");
+            var payload = new
+            {
+                currentPassword,
+                newPassword,
+                confirmNewPassword
+            };
+
+            var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+            var response = await client.PostAsync("api/auth/change-password", content);
+            var json = await response.Content.ReadAsStringAsync();
+
+            if (response.IsSuccessStatusCode)
+            {
+                TempData["SuccessMessage"] = "Je wachtwoord is succesvol gewijzigd!";
+            }
+            else
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(json);
+                    if (doc.RootElement.TryGetProperty("message", out var msg))
+                    {
+                        TempData["ErrorMessage"] = msg.GetString();
+                        return RedirectToPage();
+                    }
+                }
+                catch { }
+                TempData["ErrorMessage"] = "Wachtwoord wijzigen is mislukt.";
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Fout bij wijzigen wachtwoord.");
+            TempData["ErrorMessage"] = "Kon geen verbinding maken met de server.";
+        }
+
+        return RedirectToPage();
+    }
+
     public string GetFullAvatarUrl(string? relativeUrl)
     {
         if (string.IsNullOrWhiteSpace(relativeUrl))
@@ -274,4 +349,6 @@ public class ProfileDto
     public string? Bio { get; set; }
     public string? StudySubject { get; set; }
     public DateTime CreatedAt { get; set; }
+    public string? Token { get; set; }
+    public DateTime? ExpiresAtUtc { get; set; }
 }

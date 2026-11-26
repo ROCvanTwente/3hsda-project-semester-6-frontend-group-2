@@ -367,6 +367,54 @@
                     }
                 </div>
             </div>
+
+            <!-- SECTIE 4: ACCOUNTBEVEILIGING & WACHTWOORD WIJZIGEN -->
+            <div class="settings-card" style="margin-top: 20px;">
+                <div class="settings-card-header">
+                    <div class="header-icon-wrap" style="background-color: rgba(239, 68, 68, 0.14); color: #f87171;">
+                        🔐
+                    </div>
+                    <div>
+                        <h3 class="settings-card-title">4. Accountbeveiliging &amp; Wachtwoord wijzigen</h3>
+                        <p class="settings-card-desc">Wijzig je wachtwoord regelmatig en gebruik minimaal 8 tekens met letters, cijfers en een speciaal teken.</p>
+                    </div>
+                </div>
+
+                <div class="settings-card-body">
+                    <form method="post" asp-page-handler="ChangePassword" class="profile-settings-form">
+                        <div class="form-group">
+                            <label class="form-label" for="inputCurrentPassword">HUIDIG WACHTWOORD *</label>
+                            <input type="password" name="currentPassword" id="inputCurrentPassword" class="form-control-dark" required autocomplete="current-password" />
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="inputNewPassword">NIEUW WACHTWOORD *</label>
+                            <input type="password" name="newPassword" id="inputNewPassword" class="form-control-dark" required minlength="8" autocomplete="new-password" />
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="inputConfirmNewPassword">BEVESTIG NIEUW WACHTWOORD *</label>
+                            <input type="password" name="confirmNewPassword" id="inputConfirmNewPassword" class="form-control-dark" required minlength="8" autocomplete="new-password" />
+                        </div>
+
+                        <div class="form-actions-bar" style="justify-content: space-between; align-items: center;">
+                            <button type="submit" id="btnChangePassword" class="btn-upload-avatar">
+                                <span>🔑</span>
+                                <span>Wachtwoord bijwerken</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="remove-avatar-section" style="margin-top: 18px;">
+                        <form method="post" asp-page="/Account/Logout">
+                            <button type="submit" id="btnProfileLogout" class="btn-remove-avatar">
+                                <span>🚪</span>
+                                <span>Uitloggen bij StudyCord</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

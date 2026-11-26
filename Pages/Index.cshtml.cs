@@ -16,6 +16,7 @@ public class IndexModel : PageModel
     }
 
     public List<ChatFriendViewModel> ActiveChats { get; set; } = new();
+    public List<string> BlockedUsernames { get; set; } = new();
     public List<ChatChannelViewModel> Channels { get; set; } = new();
     public List<ChatMessageViewModel> Messages { get; set; } = new();
     public int? SelectedChannelId { get; set; }
@@ -37,6 +38,10 @@ public class IndexModel : PageModel
                 {
                     // Alleen geaccepteerde vrienden komen in de privéchat lijst
                     ActiveChats = list.Where(f => f.FriendshipStatus == "Accepted").ToList();
+                    BlockedUsernames = list
+                        .Where(f => f.FriendshipStatus == "Blocked")
+                        .Select(f => f.Username)
+                        .ToList();
                 }
             }
         }

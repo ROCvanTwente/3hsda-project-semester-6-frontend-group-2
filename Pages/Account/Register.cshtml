@@ -1,0 +1,175 @@
+@page
+@model StudyCord.Frontend.Pages.Account.RegisterModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Account aanmaken";
+}
+
+<div class="auth-card auth-card-wide">
+    <div class="auth-card-header">
+        <div class="auth-badge">NIEUW ACCOUNT</div>
+        <h1 class="auth-title">Registreren op StudyCord</h1>
+        <p class="auth-subtitle">Maak een veilig studentenaccount aan om studieruimtes, chats en vrienden te gebruiken.</p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="profile-alert profile-alert-error auth-alert" id="registerErrorAlert" role="alert">
+            <span>⚠️</span>
+            <span>@Model.ErrorMessage</span>
+        </div>
+    }
+
+    <form method="post" class="auth-form" id="registerForm" novalidate>
+        <input type="hidden" asp-for="ReturnUrl" />
+
+        <div class="form-group">
+            <label asp-for="Username" class="form-label">GEBRUIKERSNAAM (3 TOT 50 TEKENS) *</label>
+            <div class="input-with-icon">
+                <span class="input-icon">&#64;</span>
+                <input asp-for="Username" id="registerUsername" class="form-control-dark"
+                       placeholder="Bijv. Lisa_S6" autocomplete="username" autofocus />
+            </div>
+            <span asp-validation-for="Username" class="text-danger small"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Email" class="form-label">E-MAILADRES *</label>
+            <div class="input-with-icon">
+                <span class="input-icon">✉️</span>
+                <input asp-for="Email" type="email" id="registerEmail" class="form-control-dark"
+                       placeholder="student@studycord.nl" autocomplete="email" />
+            </div>
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="StudySubject" class="form-label">STUDIERICHTING / VAK (OPTIONEEL)</label>
+            <div class="input-with-icon">
+                <span class="input-icon">🎓</span>
+                <input asp-for="StudySubject" id="registerSubject" class="form-control-dark"
+                       placeholder="Bijv. Informatica &amp; Wiskunde B" />
+            </div>
+            <span asp-validation-for="StudySubject" class="text-danger small"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Password" class="form-label">
+                <span>WACHTWOORD *</span>
+                <span id="strengthText" class="strength-label">Voer een sterk wachtwoord in</span>
+            </label>
+            <div class="input-with-icon input-with-toggle">
+                <span class="input-icon">🔒</span>
+                <input asp-for="Password" type="password" id="registerPassword" class="form-control-dark"
+                       placeholder="Minimaal 8 tekens" autocomplete="new-password" oninput="evaluatePasswordStrength()" />
+                <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('registerPassword', this)"
+                        title="Wachtwoord tonen/verbergen" aria-label="Wachtwoord tonen of verbergen">👁️</button>
+            </div>
+            <span asp-validation-for="Password" class="text-danger small"></span>
+
+            <!-- Live wachtwoordsterkte balk en checklist -->
+            <div class="password-strength-bar">
+                <div class="password-strength-fill" id="strengthFill"></div>
+            </div>
+            <ul class="password-rules-list" id="passwordRules">
+                <li id="ruleLength" class="rule-item">Minimaal 8 tekens</li>
+                <li id="ruleUpper" class="rule-item">Minimaal 1 hoofdletter (A-Z)</li>
+                <li id="ruleLower" class="rule-item">Minimaal 1 kleine letter (a-z)</li>
+                <li id="ruleDigit" class="rule-item">Minimaal 1 cijfer (0-9)</li>
+                <li id="ruleSpecial" class="rule-item">Minimaal 1 speciaal teken (!&#64;#$%)</li>
+            </ul>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="ConfirmPassword" class="form-label">BEVESTIG WACHTWOORD *</label>
+            <div class="input-with-icon input-with-toggle">
+                <span class="input-icon">🛡️</span>
+                <input asp-for="ConfirmPassword" type="password" id="registerConfirmPassword" class="form-control-dark"
+                       placeholder="Herhaal je wachtwoord" autocomplete="new-password" oninput="evaluatePasswordMatch()" />
+                <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('registerConfirmPassword', this)"
+                        title="Wachtwoord tonen/verbergen" aria-label="Bevestig wachtwoord tonen of verbergen">👁️</button>
+            </div>
+            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+            <span id="matchHint" class="form-hint"></span>
+        </div>
+
+        <button type="submit" id="btnRegisterSubmit" class="btn-save-profile auth-submit-btn">
+            <span>Veilig account aanmaken</span>
+            <span>✓</span>
+        </button>
+    </form>
+
+    <div class="auth-card-footer">
+        <span>Heb je al een account?</span>
+        <a asp-page="/Account/Login" asp-route-returnUrl="@Model.ReturnUrl" class="auth-switch-link">Log hier in</a>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.textContent = show ? '🙈' : '👁️';
+        }
+
+        function setRuleState(id, valid) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.toggle('met', valid);
+        }
+
+        function evaluatePasswordStrength() {
+            const pwd = document.getElementById('registerPassword')?.value || '';
+            const hasLen = pwd.length >= 8;
+            const hasUpper = /[A-Z]/.test(pwd);
+            const hasLower = /[a-z]/.test(pwd);
+            const hasDigit = /[0-9]/.test(pwd);
+            const hasSpecial = /[^A-Za-z0-9\s]/.test(pwd);
+
+            setRuleState('ruleLength', hasLen);
+            setRuleState('ruleUpper', hasUpper);
+            setRuleState('ruleLower', hasLower);
+            setRuleState('ruleDigit', hasDigit);
+            setRuleState('ruleSpecial', hasSpecial);
+
+            const score = [hasLen, hasUpper, hasLower, hasDigit, hasSpecial].filter(Boolean).length;
+            const fill = document.getElementById('strengthFill');
+            const label = document.getElementById('strengthText');
+
+            if (fill) {
+                fill.style.width = (score * 20) + '%';
+                fill.style.backgroundColor = score <= 2 ? '#ef4444' : (score <= 4 ? '#f59e0b' : '#22c55e');
+            }
+            if (label) {
+                label.textContent = pwd.length === 0 ? 'Voer een sterk wachtwoord in'
+                    : (score <= 2 ? 'Zwak' : (score <= 4 ? 'Gemiddeld' : 'Sterk'));
+                label.style.color = pwd.length === 0 ? '#6b7280'
+                    : (score <= 2 ? '#f87171' : (score <= 4 ? '#fbbf24' : '#34d399'));
+            }
+
+            evaluatePasswordMatch();
+        }
+
+        function evaluatePasswordMatch() {
+            const pwd = document.getElementById('registerPassword')?.value || '';
+            const confirm = document.getElementById('registerConfirmPassword')?.value || '';
+            const hint = document.getElementById('matchHint');
+            if (!hint) return;
+            if (!confirm) {
+                hint.textContent = '';
+                return;
+            }
+            if (pwd === confirm) {
+                hint.textContent = '✓ Wachtwoorden komen overeen';
+                hint.style.color = '#34d399';
+            } else {
+                hint.textContent = 'Wachtwoorden komen nog niet overeen';
+                hint.style.color = '#f87171';
+            }
+        }
+    </script>
+}

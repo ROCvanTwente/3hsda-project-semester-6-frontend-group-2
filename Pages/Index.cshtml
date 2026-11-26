@@ -26,8 +26,11 @@
         ViewData["Title"] = $"StudyCord - {selectedChannel?.ServerName ?? activeServerName}";
     }
 
+    var currentUsername = User.Identity?.Name ?? "Student";
+
     // Controleer of de gebruiker geblokkeerd is
-    var isBlocked = isDm && (dmUser.Equals("Daan", StringComparison.OrdinalIgnoreCase) || 
+    var isBlocked = isDm && (Model.BlockedUsernames.Any(u => u.Equals(dmUser, StringComparison.OrdinalIgnoreCase)) ||
+                             dmUser.Equals("Daan", StringComparison.OrdinalIgnoreCase) ||
                              dmUser.Equals("Emma", StringComparison.OrdinalIgnoreCase));
 
     var friendColor = dmUser switch
@@ -134,7 +137,7 @@
                 </div>
                 <div class="chat-message-row own-message">
                     <div class="chat-message-bubble own">
-                        <div class="chat-message-sender">Jij (Fadi) <span class="chat-message-time">09:18</span></div>
+                        <div class="chat-message-sender">Jij (@currentUsername) <span class="chat-message-time">09:18</span></div>
                         <div class="chat-message-text">Ja, ik ben nu bezig met goniometrie oefenexamens!</div>
                     </div>
                 </div>
@@ -184,7 +187,7 @@
             newMsg.className = 'chat-message-row own-message';
             newMsg.innerHTML = `
                 <div class="chat-message-bubble own">
-                    <div class="chat-message-sender">Jij (Fadi) <span class="chat-message-time">${timeNow}</span></div>
+                    <div class="chat-message-sender">Jij (@currentUsername) <span class="chat-message-time">${timeNow}</span></div>
                     <div class="chat-message-text">${escapeHtml(text)}</div>
                 </div>
             `;
