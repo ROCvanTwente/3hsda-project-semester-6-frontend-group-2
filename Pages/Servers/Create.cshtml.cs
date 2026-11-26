@@ -62,9 +62,18 @@ public class CreateModel : PageModel
         }
         catch (Exception ex)
         {
-            _logger.LogInformation("Backend API offline of niet bereikbaar ({Message}), lokale simulatie actief.", ex.Message);
-            TempData["SuccessMessage"] = $"Server '{Input.Name}' is succesvol aangemaakt (Lokaal)!";
-            return RedirectToPage("/Index", new { serverName = Input.Name });
+            _logger.LogError(
+                ex,
+                "Backend API offline of niet bereikbaar tijdens het aanmaken van server {ServerName}.",
+                Input.Name
+            );
+
+            ModelState.AddModelError(
+                string.Empty,
+                "De server kon niet worden aangemaakt omdat de backend niet bereikbaar is. Probeer het later opnieuw."
+            );
+
+            return Page();
         }
     }
 

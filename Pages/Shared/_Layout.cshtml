@@ -1,3 +1,34 @@
+@using System.Text.Json
+@using StudyCord.Frontend.Models
+@inject IHttpClientFactory HttpClientFactory
+
+@{
+    var servers = new List<ServerListItem>();
+
+    try
+    {
+        var api = HttpClientFactory.CreateClient("StudyCordApi");
+        var response = await api.GetAsync("api/servers");
+
+        if (response.IsSuccessStatusCode)
+        {
+            await using var stream = await response.Content.ReadAsStreamAsync();
+
+            servers = await JsonSerializer.DeserializeAsync<List<ServerListItem>>(
+                stream,
+                new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                }
+            ) ?? new List<ServerListItem>();
+        }
+    }
+    catch
+    {
+        // De API is tijdelijk niet bereikbaar.
+    }
+}
+
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -85,41 +116,36 @@
                 </div>
 
                 <div class="room-list">
-                    <a asp-page="/Index" asp-route-serverName="StudyCord" class="room-item active">
-                        <div class="room-badge" style="background-color: var(--primary-green-dark);">SC</div>
+                    @if (servers.Count == 0)
+                    {
                         <div class="room-details">
-                            <span class="room-name">StudyCord</span>
-                            <span class="room-sub">General study space</span>
+                            <span class="room-sub">Nog geen studieruimtes gevonden.</span>
                         </div>
-                    </a>
-                    <a asp-page="/Index" asp-route-serverName="Examentraining Nederlands" class="room-item">
-                        <div class="room-badge" style="background-color: var(--room-orange);">EN</div>
-                        <div class="room-details">
-                            <span class="room-name">Examentraining Nederlands</span>
-                            <span class="room-sub">Tekstbegrip en schrijfvaardigheid</span>
-                        </div>
-                    </a>
-                    <a asp-page="/Index" asp-route-serverName="Calculus Corner" class="room-item">
-                        <div class="room-badge" style="background-color: var(--room-green);">CC</div>
-                        <div class="room-details">
-                            <span class="room-name">Calculus Corner</span>
-                            <span class="room-sub">Work through mathematics together</span>
-                        </div>
-                    </a>
-                    <a asp-page="/Index" asp-route-serverName="Code Lab" class="room-item">
-                        <div class="room-badge" style="background-color: var(--room-blue);">CL</div>
-                        <div class="room-details">
-                            <span class="room-name">Code Lab</span>
-                            <span class="room-sub">Projects, programming, and debugging</span>
-                        </div>
-                    </a>
-                    <a asp-page="/Index" asp-route-serverName="Bio Garden" class="room-item">
-                        <div class="room-badge" style="background-color: var(--room-gold);">BG</div>
-                        <div class="room-details">
-                            <span class="room-name">Bio Garden</span>
-                            <span class="room-sub">Biology notes and flashcards</span>
-                        </div>
-                    </a>
+                    }
+                    else
+                    {
+                        @foreach (var server in servers)
+                        {
+                            var initials = string.Concat(server.Name
+                                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                                .Take(2)
+                                .Select(word => char.ToUpperInvariant(word[0])));
+
+                            <a asp-page="/Index"
+                               asp-route-serverName="@server.Name"
+                               class="room-item @(Context.Request.Query["serverName"] == server.Name ? "active" : "")">
+                                <div class="room-badge">@initials</div>
+                                <div class="room-details">
+                                    <span class="room-name">@server.Name</span>
+                                    <span class="room-sub">
+                                        @(string.IsNullOrWhiteSpace(server.Description)
+                                            ? "Studieruimte"
+                                            : server.Description)
+                                    </span>
+                                </div>
+                            </a>
+                        }
+                    }
                 </div>
 
                 <!-- + Create a study room -->
