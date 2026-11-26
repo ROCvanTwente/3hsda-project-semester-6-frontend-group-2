@@ -36,7 +36,7 @@
             <div class="input-with-icon">
                 <span class="input-icon">👤</span>
                 <input asp-for="Identifier" id="loginIdentifier" class="form-control-dark"
-                       placeholder="Bijv. Fadi of student@school.nl" autocomplete="username" autofocus />
+                       placeholder="Bijv. student@school.nl" autocomplete="username" autofocus />
             </div>
             <span asp-validation-for="Identifier" class="text-danger small"></span>
         </div>
@@ -68,7 +68,7 @@
 
     <div class="auth-card-footer">
         <span>Nog geen StudyCord account?</span>
-        <a asp-page="/Account/Register" asp-route-returnUrl="@Model.ReturnUrl" class="auth-switch-link">Registreer gratis</a>
+        <a asp-page="/Account/Register" asp-route-returnUrl="@Model.ReturnUrl" class="auth-switch-link">Registreer nu</a>
     </div>
 </div>
 

@@ -1,0 +1,23 @@
+@page
+@model StudyCord.Frontend.Pages.Account.AccessDeniedModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Geen toegang";
+}
+
+<div class="auth-card">
+    <div class="auth-card-header">
+        <div class="auth-badge" style="background-color: var(--danger-bg); border-color: rgba(248, 113, 113, 0.4); color: var(--danger);">
+            TOEGANG GEWEIGERD
+        </div>
+        <h1 class="auth-title">Alleen voor beheerders</h1>
+        <p class="auth-subtitle">
+            Je hebt geen beheerdersrechten om het StudyCord beheerderspaneel te openen.
+        </p>
+    </div>
+
+    <a asp-page="/Index" class="btn-save-profile auth-submit-btn" style="text-decoration: none;">
+        <span>←</span>
+        <span>Terug naar Studieruimte</span>
+    </a>
+</div>

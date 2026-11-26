@@ -1,0 +1,249 @@
+@page
+@model StudyCord.Frontend.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Beheerderspaneel - StudyCord";
+}
+
+<div class="profile-page-container">
+    <!-- SUBBAR -->
+    <div class="profile-subbar">
+        <div class="profile-subbar-title">
+            <span class="subbar-icon">🛡️</span>
+            <div>
+                <h1 class="subbar-heading">StudyCord Beheerderspaneel</h1>
+                <p class="subbar-subheading">Beheer studentenaccounts, blokkades, rollen en studieruimtes centraal.</p>
+            </div>
+        </div>
+        <div class="profile-subbar-actions">
+            <a asp-page="/Index" class="btn-back-home">
+                <span>←</span>
+                <span>Terug naar Studieruimte</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- MELDINGEN -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="profile-alert profile-alert-success">
+            <span>✓</span>
+            <div><strong>Gelukt!</strong> @TempData["SuccessMessage"]</div>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">✕</button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="profile-alert profile-alert-error">
+            <span>⚠️</span>
+            <div><strong>Let op:</strong> @TempData["ErrorMessage"]</div>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">✕</button>
+        </div>
+    }
+
+    <div class="admin-content-wrap">
+        <!-- 1. STATISTIEKENKAARTEN -->
+        <div class="admin-stats-grid">
+            <div class="admin-stat-card">
+                <div class="admin-stat-label">GEBRUIKERS</div>
+                <div class="admin-stat-value">@Model.Overview.Stats.TotalUsers</div>
+                <div class="admin-stat-sub">@Model.Overview.Stats.AdminCount beheerder(s) • @Model.Overview.Stats.OnlineUsersCount online</div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-label">GEBLOKKEERDE ACCOUNTS</div>
+                <div class="admin-stat-value" style="color: @(Model.Overview.Stats.LockedUsersCount > 0 ? "var(--danger)" : "var(--primary-green)");">
+                    @Model.Overview.Stats.LockedUsersCount
+                </div>
+                <div class="admin-stat-sub">Automatisch of door beheerder vergrendeld</div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-label">STUDIERUIMTES</div>
+                <div class="admin-stat-value">@Model.Overview.Stats.TotalServers</div>
+                <div class="admin-stat-sub">@Model.Overview.Stats.TotalChannels actieve kanalen</div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-label">BERICHTEN &amp; RELATIES</div>
+                <div class="admin-stat-value">@Model.Overview.Stats.TotalMessages</div>
+                <div class="admin-stat-sub">@Model.Overview.Stats.TotalFriendships vriendschapsrelaties</div>
+            </div>
+        </div>
+
+        <!-- 2. GEBRUIKERSBEHEER -->
+        <div class="settings-card">
+            <div class="settings-card-header" style="justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <div class="header-icon-wrap" style="background-color: rgba(52, 211, 153, 0.15); color: #34d399;">👥</div>
+                    <div>
+                        <h3 class="settings-card-title">Gebruikersbeheer (@Model.Overview.Users.Count)</h3>
+                        <p class="settings-card-desc">Bekijk accounts, ontgrendel geblokkeerde studenten, wijzig rollen of verwijder accounts.</p>
+                    </div>
+                </div>
+                <input type="text" id="adminUserSearch" class="form-control-dark admin-search-input"
+                       placeholder="🔍 Filter op naam, e-mail of rol..." oninput="filterAdminUsers(this.value)" />
+            </div>
+
+            <div class="admin-table-wrap">
+                <table class="admin-table" id="adminUsersTable">
+                    <thead>
+                        <tr>
+                            <th>Gebruiker</th>
+                            <th>Rol</th>
+                            <th>Status</th>
+                            <th>Laatste login</th>
+                            <th>Beveiliging</th>
+                            <th style="text-align: right;">Acties</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model.Overview.Users)
+                        {
+                            var isSelf = user.UserId == Model.CurrentAdminId;
+                            var statusColor = user.AvailabilityStatus.ToLower() switch
+                            {
+                                "online" => "#22c55e",
+                                "afwezig" => "#f59e0b",
+                                "niet storen" => "#ef4444",
+                                _ => "#6b7280"
+                            };
+
+                            <tr class="admin-user-row" data-search="@($"{user.Username} {user.Email} {user.Role}".ToLowerInvariant())">
+                                <td>
+                                    <div style="font-weight: 600; color: var(--text-primary);">
+                                        @user.Username
+                                        @if (isSelf)
+                                        {
+                                            <span class="self-tag">(Jij)</span>
+                                        }
+                                    </div>
+                                    <div style="font-size: 0.78rem; color: var(--text-muted);">@user.Email</div>
+                                </td>
+                                <td>
+                                    <span class="@(user.Role == "Admin" ? "role-badge-admin" : "role-badge-student")">
+                                        @(user.Role == "Admin" ? "🛡️ Admin" : "Student")
+                                    </span>
+                                </td>
+                                <td>
+                                    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem;">
+                                        <span style="width: 8px; height: 8px; border-radius: 50%; background-color: @statusColor;"></span>
+                                        <span>@user.AvailabilityStatus</span>
+                                    </span>
+                                </td>
+                                <td style="font-size: 0.8rem; color: var(--text-secondary);">
+                                    @(user.LastLoginAt.HasValue ? user.LastLoginAt.Value.ToLocalTime().ToString("dd-MM-yyyy HH:mm") : "Nog nooit")
+                                </td>
+                                <td>
+                                    @if (user.IsLocked)
+                                    {
+                                        <span class="status-locked-pill">🔒 Vergrendeld</span>
+                                    }
+                                    else
+                                    {
+                                        <span style="font-size: 0.78rem; color: var(--text-muted);">
+                                            @user.FailedLoginAttempts mislukte pogingen
+                                        </span>
+                                    }
+                                </td>
+                                <td style="text-align: right;">
+                                    @if (!isSelf)
+                                    {
+                                        <div class="admin-actions-group">
+                                            <form method="post" asp-page-handler="ToggleLock" style="display: inline;">
+                                                <input type="hidden" name="userId" value="@user.UserId" />
+                                                <button type="submit" class="admin-action-btn @(user.IsLocked ? "admin-btn-unlock" : "admin-btn-warn")">
+                                                    @(user.IsLocked ? "🔓 Ontgrendel" : "🔒 Blokkeer")
+                                                </button>
+                                            </form>
+
+                                            <form method="post" asp-page-handler="ChangeRole" style="display: inline;">
+                                                <input type="hidden" name="userId" value="@user.UserId" />
+                                                <input type="hidden" name="newRole" value="@(user.Role == "Admin" ? "Student" : "Admin")" />
+                                                <button type="submit" class="admin-action-btn">
+                                                    @(user.Role == "Admin" ? "⬇ Maak Student" : "⬆ Maak Admin")
+                                                </button>
+                                            </form>
+
+                                            <form method="post" asp-page-handler="DeleteUser" style="display: inline;"
+                                                  onsubmit="return confirm('Weet je zeker dat je account \'@user.Username\' definitief wilt verwijderen?');">
+                                                <input type="hidden" name="userId" value="@user.UserId" />
+                                                <button type="submit" class="admin-action-btn admin-btn-danger">🗑️ Verwijder</button>
+                                            </form>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span style="font-size: 0.76rem; color: var(--text-muted);">Actieve beheerder</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. STUDIERUIMTES (SERVERS) BEHEER -->
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <div class="header-icon-wrap" style="background-color: rgba(59, 130, 246, 0.15); color: #60a5fa;">🏛️</div>
+                <div>
+                    <h3 class="settings-card-title">Studieruimtes beheren (@Model.Overview.Servers.Count)</h3>
+                    <p class="settings-card-desc">Overzicht van alle aangemaakte servers op het platform.</p>
+                </div>
+            </div>
+
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Studieruimte</th>
+                            <th>Eigenaar</th>
+                            <th>Leden / Kanalen</th>
+                            <th>Aangemaakt</th>
+                            <th style="text-align: right;">Actie</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var server in Model.Overview.Servers)
+                        {
+                            <tr>
+                                <td>
+                                    <div style="font-weight: 600; color: var(--text-primary);">@server.Name</div>
+                                    <div style="font-size: 0.78rem; color: var(--text-muted);">@(server.Description ?? "Geen omschrijving")</div>
+                                </td>
+                                <td style="font-size: 0.85rem;">@server.OwnerUsername</td>
+                                <td style="font-size: 0.82rem; color: var(--text-secondary);">@server.MembersCount leden • @server.ChannelsCount kanalen</td>
+                                <td style="font-size: 0.8rem; color: var(--text-secondary);">@server.CreatedAt.ToLocalTime().ToString("dd-MM-yyyy")</td>
+                                <td style="text-align: right;">
+                                    @if (server.Name != "StudyCord")
+                                    {
+                                        <form method="post" asp-page-handler="DeleteServer" style="display: inline;"
+                                              onsubmit="return confirm('Studieruimte \'@server.Name\' en alle berichten verwijderen?');">
+                                            <input type="hidden" name="serverId" value="@server.ServerId" />
+                                            <button type="submit" class="admin-action-btn admin-btn-danger">🗑️ Verwijder</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span style="font-size: 0.76rem; color: var(--text-muted);">Standaard server</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterAdminUsers(query) {
+            const term = (query || '').trim().toLowerCase();
+            document.querySelectorAll('#adminUsersTable .admin-user-row').forEach(row => {
+                const text = row.dataset.search || '';
+                row.style.display = text.includes(term) ? '' : 'none';
+            });
+        }
+    </script>
+}

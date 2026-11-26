@@ -115,14 +115,15 @@ public class IndexModel : PageModel
                 var updatedProfile = JsonSerializer.Deserialize<ProfileDto>(updatedJson, options);
                 if (updatedProfile != null && !string.IsNullOrWhiteSpace(updatedProfile.Token))
                 {
-                    var expires = updatedProfile.ExpiresAtUtc ?? DateTime.UtcNow.AddHours(8);
                     await AuthCookieHelper.SignInAsync(
                         HttpContext,
                         updatedProfile.UserId,
                         updatedProfile.Username,
                         updatedProfile.Email,
                         updatedProfile.Token,
-                        expires);
+                        updatedProfile.ExpiresAtUtc ?? DateTime.UtcNow.AddHours(8),
+                        rememberMe: false,
+                        role: updatedProfile.Role);
                 }
 
                 TempData["SuccessMessage"] = "Je profielgegevens en beschikbaarheidsstatus zijn succesvol opgeslagen!";
@@ -343,6 +344,7 @@ public class ProfileDto
     public int UserId { get; set; }
     public string Username { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
+    public string Role { get; set; } = "Student";
     public string? AvatarUrl { get; set; }
     public string? CustomStatus { get; set; }
     public string AvailabilityStatus { get; set; } = "Online";
