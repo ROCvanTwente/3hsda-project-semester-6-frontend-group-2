@@ -4,28 +4,33 @@
 
 @{
     var servers = new List<ServerListItem>();
+    var currentUsername = User.Identity?.Name ?? "Student";
+    var currentInitial = string.IsNullOrWhiteSpace(currentUsername) ? "S" : currentUsername.Substring(0, 1).ToUpperInvariant();
 
-    try
+    if (User.Identity?.IsAuthenticated == true)
     {
-        var api = HttpClientFactory.CreateClient("StudyCordApi");
-        var response = await api.GetAsync("api/servers");
-
-        if (response.IsSuccessStatusCode)
+        try
         {
-            await using var stream = await response.Content.ReadAsStreamAsync();
+            var api = HttpClientFactory.CreateClient("StudyCordApi");
+            var response = await api.GetAsync("api/servers");
 
-            servers = await JsonSerializer.DeserializeAsync<List<ServerListItem>>(
-                stream,
-                new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                }
-            ) ?? new List<ServerListItem>();
+            if (response.IsSuccessStatusCode)
+            {
+                await using var stream = await response.Content.ReadAsStreamAsync();
+
+                servers = await JsonSerializer.DeserializeAsync<List<ServerListItem>>(
+                    stream,
+                    new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    }
+                ) ?? new List<ServerListItem>();
+            }
         }
-    }
-    catch
-    {
-        // De API is tijdelijk niet bereikbaar.
+        catch
+        {
+            // De API is tijdelijk niet bereikbaar.
+        }
     }
 }
 
@@ -66,11 +71,14 @@
                 <button class="icon-btn" title="Meldingen">🔔</button>
                 <a asp-page="/Profile/Index" class="topbar-profile-link" id="topbarProfileLink" title="Mijn Profiel &amp; Statusinstellingen">
                     <div class="topbar-avatar-badge-wrap">
-                        <div class="topbar-avatar-circle" id="topbarAvatarContainer">F</div>
+                        <div class="topbar-avatar-circle" id="topbarAvatarContainer">@currentInitial</div>
                         <span class="topbar-status-dot" id="topbarStatusDot" title="Status: Online"></span>
                     </div>
-                    <span class="topbar-username-text" id="topbarUsername">Fadi</span>
+                    <span class="topbar-username-text" id="topbarUsername">@currentUsername</span>
                 </a>
+                <form method="post" asp-page="/Account/Logout" style="margin: 0; display: inline-flex;">
+                    <button type="submit" id="btnTopbarLogout" class="icon-btn btn-logout-icon" title="Uitloggen bij StudyCord" aria-label="Uitloggen">🚪</button>
+                </form>
             </div>
         </header>
 
@@ -213,16 +221,19 @@
                 <div class="sidebar-user-panel">
                     <a asp-page="/Profile/Index" class="sidebar-user-info" title="Profiel &amp; Status beheren">
                         <div class="sidebar-avatar-wrap">
-                            <div class="sidebar-avatar-circle" id="sidebarAvatarContainer">F</div>
+                            <div class="sidebar-avatar-circle" id="sidebarAvatarContainer">@currentInitial</div>
                             <span class="sidebar-status-dot" id="sidebarStatusDot" style="background-color: #22c55e;"></span>
                         </div>
                         <div class="sidebar-user-details">
-                            <span class="sidebar-username" id="sidebarUsername">Fadi</span>
+                            <span class="sidebar-username" id="sidebarUsername">@currentUsername</span>
                             <span class="sidebar-user-status" id="sidebarUserStatus">Online</span>
                         </div>
                     </a>
-                    <div class="sidebar-user-actions">
+                    <div class="sidebar-user-actions" style="gap: 4px;">
                         <a asp-page="/Profile/Index" class="sidebar-action-btn" title="Profielinstellingen">⚙️</a>
+                        <form method="post" asp-page="/Account/Logout" style="margin: 0; display: inline-flex;">
+                            <button type="submit" id="btnSidebarLogout" class="sidebar-action-btn" title="Uitloggen">🚪</button>
+                        </form>
                     </div>
                 </div>
 

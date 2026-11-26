@@ -216,15 +216,34 @@
 
                 applyMessageGrouping();
 
+                let cachedAuthToken = null;
+
+                async function getAuthToken() {
+                    if (cachedAuthToken) return cachedAuthToken;
+                    const tokenResponse = await fetch('/account/token', { credentials: 'same-origin' });
+                    if (!tokenResponse.ok) {
+                        throw new Error('Je sessie is verlopen. Log opnieuw in.');
+                    }
+                    const payload = await tokenResponse.json();
+                    cachedAuthToken = payload.token;
+                    return cachedAuthToken;
+                }
+
                 async function apiRequest(url, options = {}) {
+                    const token = await getAuthToken();
                     const response = await fetch(new URL(url, apiBase), {
                         ...options,
                         credentials: 'include',
                         headers: {
                             'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`,
                             ...(options.headers || {})
                         }
                     });
+
+                    if (response.status === 401) {
+                        cachedAuthToken = null;
+                    }
 
                     if (!response.ok) {
                         const body = await response.json().catch(() => null);
@@ -382,7 +401,9 @@
 
                 if (window.signalR) {
                     const connection = new signalR.HubConnectionBuilder()
-                        .withUrl(new URL('hubs/chat', apiBase).toString())
+                        .withUrl(new URL('hubs/chat', apiBase).toString(), {
+                            accessTokenFactory: () => getAuthToken()
+                        })
                         .withAutomaticReconnect()
                         .build();
 
