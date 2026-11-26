@@ -2709,3 +2709,183 @@ body {
   content: "✓";
   font-weight: 700;
 }
+
+
+/* ==========================================================================
+   BEHEERDERSPANEEL (/Admin)
+   ========================================================================== */
+
+.admin-content-wrap {
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.admin-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 1100px) {
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admin-stat-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.admin-stat-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--text-muted);
+}
+
+.admin-stat-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--primary-green);
+  margin: 4px 0;
+}
+
+.admin-stat-sub {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.admin-search-input {
+  max-width: 260px;
+  padding: 8px 12px;
+  font-size: 0.84rem;
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.admin-table th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+  background-color: #171c1b;
+}
+
+.admin-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.admin-table tbody tr:hover {
+  background-color: rgba(36, 44, 42, 0.45);
+}
+
+.role-badge-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background-color: var(--primary-green-glow);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: var(--primary-green);
+}
+
+.role-badge-student {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background-color: #202725;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.status-locked-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background-color: var(--danger-bg);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: var(--danger);
+}
+
+.self-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--primary-green);
+  margin-left: 4px;
+}
+
+.admin-actions-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.admin-action-btn {
+  padding: 5px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 6px;
+  background-color: #202725;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.admin-action-btn:hover {
+  background-color: var(--bg-card-hover);
+  border-color: var(--primary-green);
+  color: var(--text-primary);
+}
+
+.admin-btn-warn:hover {
+  border-color: #f59e0b;
+  color: #fbbf24;
+}
+
+.admin-btn-unlock {
+  border-color: rgba(52, 211, 153, 0.4);
+  color: var(--primary-green);
+}
+
+.admin-btn-danger:hover {
+  background-color: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger);
+}

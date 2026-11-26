@@ -108,7 +108,8 @@ public class RegisterModel : PageModel
                 auth.User.Email,
                 auth.Token,
                 auth.ExpiresAtUtc,
-                rememberMe: false);
+                rememberMe: false,
+                role: auth.User.Role);
 
             TempData["SuccessMessage"] = $"Welkom bij StudyCord, {auth.User.Username}! Je account is aangemaakt en beveiligd.";
 

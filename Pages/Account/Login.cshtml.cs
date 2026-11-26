@@ -90,7 +90,8 @@ public class LoginModel : PageModel
                 auth.User.Email,
                 auth.Token,
                 auth.ExpiresAtUtc,
-                RememberMe);
+                RememberMe,
+                auth.User.Role);
 
             if (!string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
             {

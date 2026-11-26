@@ -115,6 +115,13 @@
                         <span class="nav-link-icon">📅</span>
                         <span>Calendar</span>
                     </a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-page="/Admin/Index" id="navAdminPanel" class="nav-link-item @(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/Admin") == true ? "active" : "")">
+                            <span class="nav-link-icon">🛡️</span>
+                            <span>Beheerderspaneel</span>
+                        </a>
+                    }
                 </div>
 
                 <!-- MY STUDY ROOMS -->
