@@ -47,7 +47,7 @@ public class IndexModel : PageModel
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Kan vrienden niet ophalen voor privéchat lijst.");
+            _logger.LogWarning(ex, "Could not retrieve friends for the private chat list.");
         }
 
         try
@@ -96,27 +96,27 @@ public class IndexModel : PageModel
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Kan chatkanalen of berichten niet ophalen.");
+            _logger.LogWarning(ex, "Could not retrieve chat channels or messages.");
         }
 
         if (!ActiveChats.Any())
         {
             ActiveChats = new List<ChatFriendViewModel>
             {
-                new() { UserId = 3, Username = "Noah", OnlineStatus = "Online", Activity = "Wiskunde B examenopgaven", LastMessage = "Hoi Fadi! Ben je al bezig met de voorbereiding voor Wiskunde B?", LastMessageTime = "09:18" },
+                new() { UserId = 3, Username = "Noah", OnlineStatus = "Online", Activity = "Mathematics B exam practice", LastMessage = "Hi! Have you already started preparing for Mathematics B?", LastMessageTime = "09:18" },
                 new() { UserId = 4, Username = "Leo", OnlineStatus = "Online", Activity = "Data structures & C#", LastMessage = "", LastMessageTime = "" },
-                new() { UserId = 6, Username = "Lucas", OnlineStatus = "Online", Activity = "Algemene studieruimte", LastMessage = "", LastMessageTime = "" },
-                new() { UserId = 9, Username = "Sanne", OnlineStatus = "Offline", Activity = "Engels examentraining", LastMessage = "", LastMessageTime = "" }
+                new() { UserId = 6, Username = "Lucas", OnlineStatus = "Online", Activity = "General study room", LastMessage = "", LastMessageTime = "" },
+                new() { UserId = 9, Username = "Sanne", OnlineStatus = "Offline", Activity = "English exam training", LastMessage = "", LastMessageTime = "" }
             };
         }
         else
         {
-            // Voeg voor Noah de 1 natuurlijke voorbeeldchat snippet toe
+            // Add a natural sample chat snippet for Noah
             foreach (var chat in ActiveChats)
             {
                 if (chat.Username.Equals("Noah", StringComparison.OrdinalIgnoreCase))
                 {
-                    chat.LastMessage = "Hoi Fadi! Ben je al bezig met de voorbereiding voor Wiskunde B?";
+                    chat.LastMessage = "Hi! Have you already started preparing for Mathematics B?";
                     chat.LastMessageTime = "09:18";
                 }
                 else

@@ -15,20 +15,20 @@
 
     if (isDm)
     {
-        ViewData["Title"] = $"Chat met {dmUser} - StudyCord";
+        ViewData["Title"] = $"Chat with {dmUser}";
     }
     else if (isChatsView)
     {
-        ViewData["Title"] = "Private chats - StudyCord";
+        ViewData["Title"] = "Private Chats";
     }
     else
     {
-        ViewData["Title"] = $"StudyCord - {selectedChannel?.ServerName ?? activeServerName}";
+        ViewData["Title"] = selectedChannel?.ServerName ?? activeServerName;
     }
 
     var currentUsername = User.Identity?.Name ?? "Student";
 
-    // Controleer of de gebruiker geblokkeerd is
+    // Check if the user is blocked
     var isBlocked = isDm && (Model.BlockedUsernames.Any(u => u.Equals(dmUser, StringComparison.OrdinalIgnoreCase)) ||
                              dmUser.Equals("Daan", StringComparison.OrdinalIgnoreCase) ||
                              dmUser.Equals("Emma", StringComparison.OrdinalIgnoreCase));
@@ -64,29 +64,29 @@
             <p class="room-description">
                 @if (isBlocked)
                 {
-                    <span style="color: var(--danger);">🚫 Deze gebruiker is momenteel geblokkeerd.</span>
+                    <span style="color: var(--danger);">🚫 This user is currently blocked.</span>
                 }
                 else
                 {
-                    <span>Privéchat met @dmUser. Stuur berichten, bespreek opgaven en studeer samen.</span>
+                    <span>Private chat with @dmUser. Send messages, discuss assignments, and study together.</span>
                 }
             </p>
         </div>
 
         <div class="room-header-right">
-            <a asp-page="/Index" asp-route-view="chats" class="btn-pill-action" title="Terug naar overzicht van alle privégesprekken">
+            <a asp-page="/Index" asp-route-view="chats" class="btn-pill-action" title="Back to all private conversations">
                 <span>💬</span>
-                <span>Alle chats</span>
+                <span>All chats</span>
             </a>
 
-            <a asp-page="/Friends/Index" class="btn-pill-action" title="Naar vriendenlijst">
+            <a asp-page="/Friends/Index" class="btn-pill-action" title="Go to friends list">
                 <span>👥</span>
-                <span>Vrienden</span>
+                <span>Friends</span>
             </a>
 
             <div class="live-pill">
                 <span class="live-dot" style="@(isBlocked ? "background-color: #ef4444;" : "")"></span>
-                <span>@(isBlocked ? "Geblokkeerd" : "Online")</span>
+                <span>@(isBlocked ? "Blocked" : "Online")</span>
             </div>
         </div>
     </div>
@@ -98,8 +98,8 @@
             <div class="alert-error-banner" style="margin: 10px 0;">
                 <span style="font-size: 1.2rem;">🚫</span>
                 <div>
-                    <strong>Gebruiker is geblokkeerd:</strong> Je kunt geen privéberichten meer sturen naar of ontvangen van @dmUser. 
-                    Ga naar de <a asp-page="/Friends/Index" asp-route-activeTab="blocked" style="color: #fff; text-decoration: underline;">Geblokkeerd</a> tab om de blokkade op te heffen.
+                    <strong>User is blocked:</strong> You can no longer send or receive private messages with @dmUser. 
+                    Go to the <a asp-page="/Friends/Index" asp-route-activeTab="blocked" style="color: #fff; text-decoration: underline;">Blocked</a> tab to unblock them.
                 </div>
             </div>
         }
@@ -110,43 +110,43 @@
                 @dmUser.Substring(0, 1).ToUpper()
             </div>
             <div class="hero-content">
-                <span class="hero-tag">DIRECT CHAT MET @dmUser.ToUpper()</span>
-                <h2 class="hero-title">Dit is het begin van je chatgeschiedenis met @dmUser.</h2>
+                <span class="hero-tag">DIRECT CHAT WITH @dmUser.ToUpper()</span>
+                <h2 class="hero-title">This is the beginning of your chat history with @dmUser.</h2>
                 <p class="hero-sub">
-                    Stuur een bericht om samen te studeren, vragen te stellen over opdrachten of aantekeningen uit te wisselen.
+                    Send a message to study together, ask questions about assignments, or share notes.
                 </p>
             </div>
         </div>
 
         <!-- Date Divider -->
         <div class="date-divider">
-            <span class="date-divider-text">Vandaag</span>
+            <span class="date-divider-text">Today</span>
         </div>
 
-        <!-- Messages List: Slechts 1 natuurlijke voorbeeldchat (Noah) en voor de rest schoon/natuurlijk -->
+        <!-- Messages List -->
         <div id="messagesList" style="display: flex; flex-direction: column; gap: 14px;">
             @if (dmUser.Equals("Noah", StringComparison.OrdinalIgnoreCase))
             {
-                <!-- De enige natuurlijke voorbeeldchat voor demonstratie -->
+                <!-- Sample chat for demonstration -->
                 <div class="chat-message-row">
                     <div class="friend-avatar-circle" style="background-color: #3b82f6; width: 36px; height: 36px;">N</div>
                     <div class="chat-message-bubble">
                         <div class="chat-message-sender">Noah <span class="chat-message-time">09:15</span></div>
-                        <div class="chat-message-text">Hoi Fadi! Ben je al bezig met de voorbereiding voor Wiskunde B?</div>
+                        <div class="chat-message-text">Hi! Have you already started preparing for Mathematics B?</div>
                     </div>
                 </div>
                 <div class="chat-message-row own-message">
                     <div class="chat-message-bubble own">
-                        <div class="chat-message-sender">Jij (@currentUsername) <span class="chat-message-time">09:18</span></div>
-                        <div class="chat-message-text">Ja, ik ben nu bezig met goniometrie oefenexamens!</div>
+                        <div class="chat-message-sender">You (@currentUsername) <span class="chat-message-time">09:18</span></div>
+                        <div class="chat-message-text">Yes, I'm working on trigonometry practice exams right now!</div>
                     </div>
                 </div>
             }
             else
             {
-                <!-- Alle andere chats zijn schoon en natuurlijk zonder neppe voorbeeldgesprekken -->
+                <!-- Clean empty state -->
                 <div class="empty-room-text" id="emptyNotice">
-                    Nog geen eerdere berichten met @dmUser. Stuur een bericht om het gesprek te starten!
+                    No previous messages with @dmUser yet. Send a message to start the conversation!
                 </div>
             }
         </div>
@@ -157,10 +157,10 @@
         <div class="room-input-bar">
             <button class="input-clip-btn" title="Attach file" @(isBlocked ? "disabled" : "")>📎</button>
             <input type="text" id="liveChatMessageInput" class="input-main-field" 
-                   placeholder="@(isBlocked ? "Je kunt geen berichten sturen naar een geblokkeerde gebruiker." : $"Stuur een privébericht naar @{dmUser}...")" 
+                   placeholder="@(isBlocked ? "You cannot send messages to a blocked user." : $"Send a private message to @{dmUser}...")" 
                    @(isBlocked ? "disabled" : "") 
                    autocomplete="off" />
-            <span class="input-hint-text">Druk op Enter om te versturen</span>
+            <span class="input-hint-text">Press Enter to send</span>
             <button id="liveChatSendBtn" class="input-send-btn" title="Send message" @(isBlocked ? "disabled" : "")>➤</button>
         </div>
     </div>
@@ -187,7 +187,7 @@
             newMsg.className = 'chat-message-row own-message';
             newMsg.innerHTML = `
                 <div class="chat-message-bubble own">
-                    <div class="chat-message-sender">Jij (@currentUsername) <span class="chat-message-time">${timeNow}</span></div>
+                    <div class="chat-message-sender">You (@currentUsername) <span class="chat-message-time">${timeNow}</span></div>
                     <div class="chat-message-text">${escapeHtml(text)}</div>
                 </div>
             `;
@@ -216,20 +216,20 @@
 }
 else if (isChatsView)
 {
-    <!-- ==================== 2. OVERZICHTSLIJST VAN AL JE PRIVÉCHATS ==================== -->
+    <!-- ==================== 2. OVERVIEW OF ALL PRIVATE CHATS ==================== -->
     <div class="room-header-bar">
         <div class="room-header-left">
             <span class="room-category-pill" style="background-color: rgba(99, 102, 241, 0.15); color: #818cf8; border-color: rgba(99, 102, 241, 0.3);">
                 DIRECT MESSAGES
             </span>
-            <h1 class="room-main-title">Private chats</h1>
-            <p class="room-description">Overzicht van je privégesprekken met studiegenoten.</p>
+            <h1 class="room-main-title">Private Chats</h1>
+            <p class="room-description">Overview of your private conversations with classmates.</p>
         </div>
 
         <div class="room-header-right">
-            <a asp-page="/Friends/Index" class="btn-pill-action" title="Nieuwe vrienden toevoegen of bekijken">
+            <a asp-page="/Friends/Index" class="btn-pill-action" title="Add or view friends">
                 <span>👥</span>
-                <span>Vriendenlijst</span>
+                <span>Friends List</span>
             </a>
         </div>
     </div>
@@ -241,17 +241,17 @@ else if (isChatsView)
                 💬
             </div>
             <div class="hero-content">
-                <span class="hero-tag">JOUW PRIVÉGESPREKKEN</span>
-                <h2 class="hero-title">Blijf in contact met je studiegenoten.</h2>
+                <span class="hero-tag">YOUR PRIVATE CONVERSATIONS</span>
+                <h2 class="hero-title">Stay in touch with your classmates.</h2>
                 <p class="hero-sub">
-                    Klik op een gesprek hieronder om direct verder te praten, vragen te stellen of aantekeningen te delen.
+                    Click a conversation below to continue chatting, ask questions, or share notes.
                 </p>
             </div>
         </div>
 
         <!-- Section Title -->
         <div class="friends-count-title" style="margin-top: 10px;">
-            OPENSTAANDE CHATS — @Model.ActiveChats.Count
+            ACTIVE CHATS — @Model.ActiveChats.Count
         </div>
 
         <!-- Chat List Rows -->
@@ -295,7 +295,7 @@ else if (isChatsView)
                                     }
                                     else
                                     {
-                                        <span style="color: var(--text-muted); font-style: italic;">Geen recente berichten • Klik om gesprek te starten</span>
+                                        <span style="color: var(--text-muted); font-style: italic;">No recent messages • Click to start conversation</span>
                                     }
                                 </div>
                             </div>
@@ -309,7 +309,7 @@ else if (isChatsView)
 
                             <a asp-page="/Index" asp-route-dm="@chat.Username" class="btn-action-pill btn-action-add" style="text-decoration: none; padding: 8px 16px;">
                                 <span>💬</span>
-                                <span>Chat openen</span>
+                                <span>Open chat</span>
                             </a>
                         </div>
                     </div>
@@ -321,10 +321,10 @@ else if (isChatsView)
             <div class="friends-empty-box">
                 <div style="font-size: 2.2rem; margin-bottom: 12px;">💬</div>
                 <div style="font-weight: 600; font-size: 1.05rem; color: var(--text-primary); margin-bottom: 6px;">
-                    Nog geen privégesprekken
+                    No private conversations yet
                 </div>
                 <div style="font-size: 0.85rem;">
-                    Voeg eerst vrienden toe in de vriendenlijst om een privégesprek met hen te starten.
+                    Add friends in the friends list first to start a private conversation with them.
                 </div>
             </div>
         }

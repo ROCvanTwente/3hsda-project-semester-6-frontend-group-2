@@ -29,7 +29,7 @@ public class IndexModel : PageModel
     [BindProperty(SupportsGet = true)]
     public string? SearchQuery { get; set; }
 
-    // Zoekresultaten voor tab "+ Vriend toevoegen"
+    // Search results for the "+ Add Friend" tab
     public List<UserSearchResultViewModel> SuggestedUsers { get; set; } = new();
 
     public async Task OnGetAsync()
@@ -58,16 +58,16 @@ public class IndexModel : PageModel
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Kan vrienden niet van API ophalen.");
+            _logger.LogWarning(ex, "Could not retrieve friends from the API.");
         }
 
-        // Tellers berekenen
+        // Calculate counters
         OnlineCount = AllFriends.Count(f => f.FriendshipStatus == "Accepted" && f.OnlineStatus == "Online");
         AcceptedCount = AllFriends.Count(f => f.FriendshipStatus == "Accepted");
         PendingCount = AllFriends.Count(f => f.FriendshipStatus == "Pending");
         BlockedCount = AllFriends.Count(f => f.FriendshipStatus == "Blocked");
 
-        // Filter op actieve tab
+        // Filter by active tab
         var query = ActiveTab.ToLower() switch
         {
             "online" => AllFriends.Where(f => f.FriendshipStatus == "Accepted" && f.OnlineStatus == "Online"),
@@ -77,7 +77,7 @@ public class IndexModel : PageModel
             _ => AllFriends.Where(f => f.FriendshipStatus == "Accepted")
         };
 
-        // Filter op zoekterm
+        // Filter by search term
         if (!string.IsNullOrWhiteSpace(SearchQuery))
         {
             query = query.Where(f => f.Username.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
@@ -94,7 +94,7 @@ public class IndexModel : PageModel
         try
         {
             var client = _httpClientFactory.CreateClient("StudyCordApi");
-            // Haal zoekresultaten op voor alle beschikbare studiegenoten
+            // Fetch search results for available classmates
             var response = await client.GetAsync("api/friends/search?query=");
             if (response.IsSuccessStatusCode)
             {
@@ -109,18 +109,18 @@ public class IndexModel : PageModel
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Kan gebruikers niet ophalen voor zoeksuggesties.");
+            _logger.LogWarning(ex, "Could not retrieve users for search suggestions.");
         }
     }
 
     /// <summary>
-    /// Task 3 & 5: Vriendschapsverzoek versturen via de API
+    /// Send a friend request via the API
     /// </summary>
     public async Task<IActionResult> OnPostSendRequestAsync(string targetUsername)
     {
         if (string.IsNullOrWhiteSpace(targetUsername))
         {
-            TempData["ErrorMessage"] = "Voer een geldige gebruikersnaam in.";
+            TempData["ErrorMessage"] = "Please enter a valid username.";
             return RedirectToPage(new { activeTab = "add" });
         }
 
@@ -137,23 +137,23 @@ public class IndexModel : PageModel
 
             if (response.IsSuccessStatusCode)
             {
-                TempData["SuccessMessage"] = message ?? $"Vriendschapsverzoek naar {targetUsername} is verzonden!";
+                TempData["SuccessMessage"] = !string.IsNullOrEmpty(message) ? message : $"Friend request sent to {targetUsername}!";
             }
             else
             {
-                TempData["ErrorMessage"] = message ?? "Kan het vriendschapsverzoek niet versturen.";
+                TempData["ErrorMessage"] = !string.IsNullOrEmpty(message) ? message : "Unable to send friend request.";
             }
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = $"Fout bij verzenden van verzoek: {ex.Message}";
+            TempData["ErrorMessage"] = $"Error sending request: {ex.Message}";
         }
 
         return RedirectToPage(new { activeTab = "add" });
     }
 
     /// <summary>
-    /// Task 4 & 5: Ontvangen vriendschapsverzoek accepteren
+    /// Accept an incoming friend request
     /// </summary>
     public async Task<IActionResult> OnPostAcceptAsync(int friendshipId)
     {
@@ -167,23 +167,23 @@ public class IndexModel : PageModel
 
             if (response.IsSuccessStatusCode)
             {
-                TempData["SuccessMessage"] = message ?? "Vriendschapsverzoek geaccepteerd! De gebruiker staat nu in je vriendenlijst.";
+                TempData["SuccessMessage"] = !string.IsNullOrEmpty(message) ? message : "Friend request accepted! The user is now in your friends list.";
             }
             else
             {
-                TempData["ErrorMessage"] = message ?? "Kan het verzoek niet accepteren.";
+                TempData["ErrorMessage"] = !string.IsNullOrEmpty(message) ? message : "Unable to accept request.";
             }
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = $"Fout bij accepteren: {ex.Message}";
+            TempData["ErrorMessage"] = $"Error accepting request: {ex.Message}";
         }
 
         return RedirectToPage(new { activeTab = "all" });
     }
 
     /// <summary>
-    /// Task 4: Ontvangen vriendschapsverzoek weigeren of verzonden verzoek annuleren
+    /// Decline an incoming friend request or cancel an outgoing request
     /// </summary>
     public async Task<IActionResult> OnPostRejectAsync(int friendshipId)
     {
@@ -197,23 +197,23 @@ public class IndexModel : PageModel
 
             if (response.IsSuccessStatusCode)
             {
-                TempData["SuccessMessage"] = message ?? "Vriendschapsverzoek is verwijderd/geweigerd.";
+                TempData["SuccessMessage"] = !string.IsNullOrEmpty(message) ? message : "Friend request was removed/declined.";
             }
             else
             {
-                TempData["ErrorMessage"] = message ?? "Kan het verzoek niet weigeren.";
+                TempData["ErrorMessage"] = !string.IsNullOrEmpty(message) ? message : "Unable to decline request.";
             }
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = $"Fout bij weigeren: {ex.Message}";
+            TempData["ErrorMessage"] = $"Error declining request: {ex.Message}";
         }
 
         return RedirectToPage(new { activeTab = "pending" });
     }
 
     /// <summary>
-    /// Task 6: Vriend verwijderen uit vriendenlijst
+    /// Remove a friend from the friends list
     /// </summary>
     public async Task<IActionResult> OnPostRemoveAsync(int friendshipId)
     {
@@ -227,23 +227,23 @@ public class IndexModel : PageModel
 
             if (response.IsSuccessStatusCode)
             {
-                TempData["SuccessMessage"] = message ?? "Vriend is succesvol verwijderd.";
+                TempData["SuccessMessage"] = !string.IsNullOrEmpty(message) ? message : "Friend has been removed.";
             }
             else
             {
-                TempData["ErrorMessage"] = message ?? "Kan vriend niet verwijderen.";
+                TempData["ErrorMessage"] = !string.IsNullOrEmpty(message) ? message : "Unable to remove friend.";
             }
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = $"Fout bij verwijderen: {ex.Message}";
+            TempData["ErrorMessage"] = $"Error removing friend: {ex.Message}";
         }
 
         return RedirectToPage(new { activeTab = ActiveTab });
     }
 
     /// <summary>
-    /// Task 7: Gebruiker blokkeren
+    /// Block a user
     /// </summary>
     public async Task<IActionResult> OnPostBlockAsync(int friendshipId)
     {
@@ -257,23 +257,23 @@ public class IndexModel : PageModel
 
             if (response.IsSuccessStatusCode)
             {
-                TempData["SuccessMessage"] = message ?? "Gebruiker is succesvol geblokkeerd.";
+                TempData["SuccessMessage"] = !string.IsNullOrEmpty(message) ? message : "User has been blocked.";
             }
             else
             {
-                TempData["ErrorMessage"] = message ?? "Kan gebruiker niet blokkeren.";
+                TempData["ErrorMessage"] = !string.IsNullOrEmpty(message) ? message : "Unable to block user.";
             }
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = $"Fout bij blokkeren: {ex.Message}";
+            TempData["ErrorMessage"] = $"Error blocking user: {ex.Message}";
         }
 
         return RedirectToPage(new { activeTab = "blocked" });
     }
 
     /// <summary>
-    /// Task 7: Blokkade opheffen (deblokkeren)
+    /// Unblock a user
     /// </summary>
     public async Task<IActionResult> OnPostUnblockAsync(int friendshipId)
     {
@@ -287,16 +287,16 @@ public class IndexModel : PageModel
 
             if (response.IsSuccessStatusCode)
             {
-                TempData["SuccessMessage"] = message ?? "Blokkade is succesvol opgeheven.";
+                TempData["SuccessMessage"] = !string.IsNullOrEmpty(message) ? message : "User has been unblocked.";
             }
             else
             {
-                TempData["ErrorMessage"] = message ?? "Kan blokkade niet opheffen.";
+                TempData["ErrorMessage"] = !string.IsNullOrEmpty(message) ? message : "Unable to unblock user.";
             }
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = $"Fout bij deblokkeren: {ex.Message}";
+            TempData["ErrorMessage"] = $"Error unblocking user: {ex.Message}";
         }
 
         return RedirectToPage(new { activeTab = "blocked" });

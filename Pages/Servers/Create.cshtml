@@ -1,7 +1,7 @@
 @page
 @model StudyCord.Frontend.Pages.Servers.CreateModel
 @{
-    ViewData["Title"] = "Create a study room - StudyCord";
+    ViewData["Title"] = "Create a Study Room - StudyCord";
 }
 
 <div class="modal-overlay">
@@ -9,33 +9,30 @@
         <div class="studycord-modal-header">
             <h2 class="studycord-modal-title">Create a study room</h2>
             <p class="studycord-modal-subtitle">
-                Je studieruimte is de plek waar jij en je studiegenoten kunnen samenwerken, vragen stellen en focussen.
+                Your study room is where you and your classmates can collaborate, ask questions, and stay focused.
             </p>
         </div>
 
         <form method="post" id="createServerForm" novalidate>
             <div class="studycord-modal-body">
-                @* ASP.NET Model Only Validation Summary *@
                 <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
 
                 <div class="studycord-form-group">
-                    <label asp-for="Input.Name" class="studycord-label">STUDIERUIMTENAAM <span style="color: var(--danger);">*</span></label>
-                    <input asp-for="Input.Name" class="studycord-input" placeholder="bijv. Examentraining Nederlands" autocomplete="off" autofocus />
-                    @* ASP.NET Model Validation tag for Name *@
+                    <label asp-for="Input.Name" class="studycord-label">STUDY ROOM NAME <span style="color: var(--danger);">*</span></label>
+                    <input asp-for="Input.Name" class="studycord-input" placeholder="e.g. Calculus Exam Prep" autocomplete="off" autofocus />
                     <span asp-validation-for="Input.Name" class="field-validation-error"></span>
                 </div>
 
                 <div class="studycord-form-group">
-                    <label asp-for="Input.Description" class="studycord-label">OMSCHRIJVING (OPTIONEEL)</label>
-                    <textarea asp-for="Input.Description" class="studycord-input" rows="3" placeholder="Korte toelichting of vakomschrijving"></textarea>
-                    @* ASP.NET Model Validation tag for Description *@
+                    <label asp-for="Input.Description" class="studycord-label">DESCRIPTION (OPTIONAL)</label>
+                    <textarea asp-for="Input.Description" class="studycord-input" rows="3" placeholder="Short description or course subject"></textarea>
                     <span asp-validation-for="Input.Description" class="field-validation-error"></span>
                 </div>
             </div>
 
             <div class="studycord-modal-footer">
-                <a asp-page="/Index" class="studycord-btn-secondary">Annuleren</a>
-                <button type="submit" class="studycord-btn-primary" id="btnSubmitServer">Studieruimte Aanmaken</button>
+                <a asp-page="/Index" class="studycord-btn-secondary">Cancel</a>
+                <button type="submit" class="studycord-btn-primary" id="btnSubmitServer">Create Study Room</button>
             </div>
         </form>
     </div>

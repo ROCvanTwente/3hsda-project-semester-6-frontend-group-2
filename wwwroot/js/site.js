@@ -1,5 +1,5 @@
 ﻿// StudyCord Global Site Script
-// Synchroniseert gebruikersprofiel, avatar en beschikbaarheidsstatus via beveiligde same-origin proxy
+// Synchronizes user profile, avatar, and availability status via secure same-origin proxy
 
 (function () {
     const PROFILE_SUMMARY_URL = '/account/profile-summary';
@@ -7,8 +7,11 @@
     function getStatusColor(status) {
         switch ((status || '').toLowerCase()) {
             case 'online': return '#22c55e';
+            case 'away':
             case 'afwezig': return '#f59e0b';
+            case 'do not disturb':
             case 'niet storen': return '#ef4444';
+            case 'invisible':
             case 'onzichtbaar': return '#6b7280';
             default: return '#22c55e';
         }
@@ -16,7 +19,7 @@
 
     function syncUserProfile() {
         const topbarUsername = document.getElementById('topbarUsername');
-        if (!topbarUsername) return; // Niet ingelogd (auth-pagina)
+        if (!topbarUsername) return; // Not signed in (auth page)
 
         fetch(PROFILE_SUMMARY_URL, { credentials: 'same-origin' })
             .then(res => {
@@ -78,7 +81,7 @@
                 }
             })
             .catch(err => {
-                // Stille fallback indien de backend even herstart
+                // Silent fallback if the backend is briefly restarting
                 console.warn('StudyCord profile sync notice:', err.message);
             });
     }

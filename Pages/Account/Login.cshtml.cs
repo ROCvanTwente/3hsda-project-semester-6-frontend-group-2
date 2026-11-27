@@ -21,11 +21,11 @@ public class LoginModel : PageModel
     }
 
     [BindProperty]
-    [Required(ErrorMessage = "Vul je gebruikersnaam of e-mailadres in.")]
+    [Required(ErrorMessage = "Please enter your username or email address.")]
     public string Identifier { get; set; } = string.Empty;
 
     [BindProperty]
-    [Required(ErrorMessage = "Vul je wachtwoord in.")]
+    [Required(ErrorMessage = "Please enter your password.")]
     [DataType(DataType.Password)]
     public string Password { get; set; } = string.Empty;
 
@@ -71,7 +71,7 @@ public class LoginModel : PageModel
 
             if (!response.IsSuccessStatusCode)
             {
-                ErrorMessage = ExtractErrorMessage(responseJson) ?? "Inloggen mislukt. Controleer je gegevens.";
+                ErrorMessage = ExtractErrorMessage(responseJson) ?? "Sign in failed. Please check your credentials.";
                 return Page();
             }
 
@@ -79,7 +79,7 @@ public class LoginModel : PageModel
             var auth = JsonSerializer.Deserialize<AuthApiResponse>(responseJson, options);
             if (auth == null || string.IsNullOrWhiteSpace(auth.Token))
             {
-                ErrorMessage = "Ongeldig antwoord van de authenticatieserver.";
+                ErrorMessage = "Invalid response from authentication server.";
                 return Page();
             }
 
@@ -102,8 +102,8 @@ public class LoginModel : PageModel
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Fout bij inloggen voor gebruiker {Identifier}.", Identifier);
-            ErrorMessage = "De StudyCord-server is tijdelijk niet bereikbaar. Probeer het later opnieuw.";
+            _logger.LogError(ex, "Error signing in user {Identifier}.", Identifier);
+            ErrorMessage = "The StudyCord server is temporarily unavailable. Please try again later.";
             return Page();
         }
     }
@@ -118,10 +118,7 @@ public class LoginModel : PageModel
                 return msg.GetString();
             }
         }
-        catch
-        {
-            // Negeer niet-JSON antwoorden
-        }
+        catch { }
 
         return null;
     }

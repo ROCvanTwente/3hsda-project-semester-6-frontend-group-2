@@ -46,13 +46,13 @@ public class IndexModel : PageModel
             }
             else
             {
-                TempData["ErrorMessage"] = "Kon beheergegevens niet ophalen (onvoldoende rechten of sessie verlopen).";
+                TempData["ErrorMessage"] = "Could not load admin data (insufficient permissions or session expired).";
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Fout bij laden beheerderspaneel.");
-            TempData["ErrorMessage"] = "Backend API is niet bereikbaar.";
+            _logger.LogError(ex, "Error loading admin panel.");
+            TempData["ErrorMessage"] = "Backend API is currently unavailable.";
         }
     }
 
@@ -62,12 +62,12 @@ public class IndexModel : PageModel
         {
             var client = _httpClientFactory.CreateClient("StudyCordApi");
             var response = await client.PostAsync($"api/admin/users/{userId}/toggle-lock", null);
-            await SetFeedbackFromResponse(response, "Accountstatus bijgewerkt.");
+            await SetFeedbackFromResponse(response, "Account status updated.");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Fout bij vergrendelen/ontgrendelen van gebruiker {UserId}.", userId);
-            TempData["ErrorMessage"] = "Fout bij verbinden met server.";
+            _logger.LogError(ex, "Error toggling lock on user {UserId}.", userId);
+            TempData["ErrorMessage"] = "Failed to connect to server.";
         }
 
         return RedirectToPage();
@@ -80,12 +80,12 @@ public class IndexModel : PageModel
             var client = _httpClientFactory.CreateClient("StudyCordApi");
             var content = new StringContent(JsonSerializer.Serialize(new { role = newRole }), Encoding.UTF8, "application/json");
             var response = await client.PutAsync($"api/admin/users/{userId}/role", content);
-            await SetFeedbackFromResponse(response, "Gebruikersrol gewijzigd.");
+            await SetFeedbackFromResponse(response, "User role updated.");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Fout bij wijzigen rol van gebruiker {UserId}.", userId);
-            TempData["ErrorMessage"] = "Fout bij verbinden met server.";
+            _logger.LogError(ex, "Error updating role for user {UserId}.", userId);
+            TempData["ErrorMessage"] = "Failed to connect to server.";
         }
 
         return RedirectToPage();
@@ -97,12 +97,12 @@ public class IndexModel : PageModel
         {
             var client = _httpClientFactory.CreateClient("StudyCordApi");
             var response = await client.DeleteAsync($"api/admin/users/{userId}");
-            await SetFeedbackFromResponse(response, "Gebruiker verwijderd.");
+            await SetFeedbackFromResponse(response, "User deleted.");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Fout bij verwijderen van gebruiker {UserId}.", userId);
-            TempData["ErrorMessage"] = "Fout bij verbinden met server.";
+            _logger.LogError(ex, "Error deleting user {UserId}.", userId);
+            TempData["ErrorMessage"] = "Failed to connect to server.";
         }
 
         return RedirectToPage();
@@ -114,12 +114,12 @@ public class IndexModel : PageModel
         {
             var client = _httpClientFactory.CreateClient("StudyCordApi");
             var response = await client.DeleteAsync($"api/admin/servers/{serverId}");
-            await SetFeedbackFromResponse(response, "Studieruimte verwijderd.");
+            await SetFeedbackFromResponse(response, "Study room deleted.");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Fout bij verwijderen van server {ServerId}.", serverId);
-            TempData["ErrorMessage"] = "Fout bij verbinden met server.";
+            _logger.LogError(ex, "Error deleting server {ServerId}.", serverId);
+            TempData["ErrorMessage"] = "Failed to connect to server.";
         }
 
         return RedirectToPage();
@@ -145,7 +145,7 @@ public class IndexModel : PageModel
         }
         else
         {
-            TempData["ErrorMessage"] = msg ?? "Actie mislukt.";
+            TempData["ErrorMessage"] = msg ?? "Action failed.";
         }
     }
 }
