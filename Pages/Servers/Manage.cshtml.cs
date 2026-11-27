@@ -65,8 +65,8 @@ public class ManageModel : PageModel
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Fout bij het ophalen van leden voor server {ServerId}.", serverId);
-            ErrorMessage = "Er kon geen verbinding worden gemaakt met de backend.";
+            _logger.LogError(ex, "Error retrieving members for server {ServerId}.", serverId);
+            ErrorMessage = "Could not connect to the backend.";
             return Page();
         }
     }
@@ -79,18 +79,18 @@ public class ManageModel : PageModel
             var response = await client.DeleteAsync($"api/servers/{serverId}");
             if (response.IsSuccessStatusCode)
             {
-                TempData["SuccessMessage"] = "De Studyroom is verwijderd.";
+                TempData["SuccessMessage"] = "The study room has been deleted.";
                 return RedirectToPage("/Index");
             }
 
             TempData["ErrorMessage"] = response.StatusCode == System.Net.HttpStatusCode.Forbidden
-                ? "Alleen de eigenaar kan deze Studyroom verwijderen."
-                : "De Studyroom kon niet worden verwijderd.";
+                ? "Only the owner can delete this study room."
+                : "The study room could not be deleted.";
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Fout bij het verwijderen van Studyroom {ServerId}.", serverId);
-            TempData["ErrorMessage"] = "Er kon geen verbinding worden gemaakt met de backend.";
+            _logger.LogError(ex, "Error deleting study room {ServerId}.", serverId);
+            TempData["ErrorMessage"] = "Could not connect to the backend.";
         }
 
         return RedirectToPage(new { serverId });
@@ -103,13 +103,13 @@ public class ManageModel : PageModel
         {
             var response = await client.DeleteAsync($"api/servers/{serverId}/members/{userId}");
             TempData[response.IsSuccessStatusCode ? "SuccessMessage" : "ErrorMessage"] = response.IsSuccessStatusCode
-                ? "Het lid is uit de server verwijderd."
-                : "Het lid kon niet worden verwijderd. Controleer je rechten.";
+                ? "The member has been removed from the server."
+                : "The member could not be removed. Check your permissions.";
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Fout bij het verwijderen van gebruiker {UserId} uit server {ServerId}.", userId, serverId);
-            TempData["ErrorMessage"] = "Er kon geen verbinding worden gemaakt met de backend.";
+            _logger.LogError(ex, "Error removing user {UserId} from server {ServerId}.", userId, serverId);
+            TempData["ErrorMessage"] = "Could not connect to the backend.";
         }
 
         return RedirectToPage(new { serverId });
@@ -125,13 +125,13 @@ public class ManageModel : PageModel
                 new { Role = role });
 
             TempData[response.IsSuccessStatusCode ? "SuccessMessage" : "ErrorMessage"] = response.IsSuccessStatusCode
-                ? (role == "Admin" ? "De gebruiker is beheerder gemaakt." : "De beheerdersrol is ingetrokken.")
-                : "De rol kon niet worden aangepast. Alleen de servereigenaar mag beheerders aanwijzen.";
+                ? (role == "Admin" ? "The user has been made an administrator." : "The administrator role has been revoked.")
+                : "The role could not be updated. Only the server owner can appoint administrators.";
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Fout bij het wijzigen van de rol van gebruiker {UserId} in server {ServerId}.", userId, serverId);
-            TempData["ErrorMessage"] = "Er kon geen verbinding worden gemaakt met de backend.";
+            _logger.LogError(ex, "Error updating the role of user {UserId} in server {ServerId}.", userId, serverId);
+            TempData["ErrorMessage"] = "Could not connect to the backend.";
         }
 
         return RedirectToPage(new { serverId });

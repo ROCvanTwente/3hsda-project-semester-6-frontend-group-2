@@ -1,7 +1,7 @@
 @page "{serverId:int}"
 @model StudyCord.Frontend.Pages.Servers.ManageModel
 @{
-    ViewData["Title"] = $"Serverleden beheren - {Model.ServerName}";
+    ViewData["Title"] = $"Manage server members - {Model.ServerName}";
 }
 
 <style>
@@ -56,17 +56,17 @@
 <div class="container-fluid py-4" style="max-width: 1000px;">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
-            <h1 class="h3 mb-1">Serverleden beheren</h1>
+            <h1 class="h3 mb-1">Manage server members</h1>
             <p class="text-muted mb-0">@Model.ServerName</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <a asp-page="/Index" asp-route-serverName="@Model.ServerName" class="btn btn-outline-light">Terug naar server</a>
+            <a asp-page="/Index" asp-route-serverName="@Model.ServerName" class="btn btn-outline-light">Back to study room</a>
             @if (Model.CurrentUserRole.Equals("Owner", StringComparison.OrdinalIgnoreCase))
             {
                 <form method="post" asp-page-handler="DeleteServer"
-                      onsubmit="return confirm('Weet je zeker dat je de Studyroom @Model.ServerName volledig wilt verwijderen? Alle bijbehorende channels en berichten worden ook verwijderd.');">
+                      onsubmit="return confirm('Are you sure you want to permanently delete the study room @Model.ServerName? All associated channels and messages will also be deleted.');">
                     <input type="hidden" name="serverId" value="@Model.ServerId" />
-                    <button type="submit" class="btn btn-danger">Studyroom verwijderen</button>
+                    <button type="submit" class="btn btn-danger">Delete study room</button>
                 </form>
             }
         </div>
@@ -87,13 +87,13 @@
 
     <div class="card shadow-sm">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <strong>Leden (@Model.Members.Count)</strong>
-            <span class="badge bg-secondary">Jouw rol: @Model.CurrentUserRole</span>
+            <strong>Members (@Model.Members.Count)</strong>
+            <span class="badge bg-secondary">Your role: @Model.CurrentUserRole</span>
         </div>
         <div class="card-body p-0">
             @if (Model.Members.Count == 0)
             {
-                <p class="p-3 mb-0">Er zijn geen serverleden gevonden.</p>
+                <p class="p-3 mb-0">No server members were found.</p>
             }
             else
             {
@@ -101,9 +101,9 @@
                     <table class="table table-hover align-middle mb-0">
                         <thead>
                             <tr>
-                                <th>Gebruiker</th>
-                                <th>Rol</th>
-                                <th>Lid sinds</th>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>Member since</th>
                                 @if (Model.CanRemoveMembers || Model.CanAssignAdmin)
                                 {
                                     <th>Acties</th>
@@ -118,15 +118,15 @@
                                     <td>
                                         @if (member.Role == "Owner")
                                         {
-                                            <span class="badge bg-primary">Eigenaar</span>
+                                            <span class="badge bg-primary">Owner</span>
                                         }
                                         else if (member.Role == "Admin")
                                         {
-                                            <span class="badge bg-success">Beheerder</span>
+                                            <span class="badge bg-success">Administrator</span>
                                         }
                                         else
                                         {
-                                            <span class="badge bg-secondary">Lid</span>
+                                            <span class="badge bg-secondary">Member</span>
                                         }
                                     </td>
                                     <td>@member.JoinedAt.ToLocalTime().ToString("dd-MM-yyyy")</td>
@@ -144,12 +144,12 @@
                                                             @if (member.Role == "Admin")
                                                             {
                                                                 <input type="hidden" name="role" value="Member" />
-                                                                <button type="submit" class="btn btn-sm btn-outline-warning" onclick="return confirm('Wil je de beheerdersrol van @member.Username intrekken?');">Beheerder intrekken</button>
+                                                                <button type="submit" class="btn btn-sm btn-outline-warning" onclick="return confirm('Are you sure you want to revoke the administrator role from @member.Username?');">Revoke administrator role</button>
                                                             }
                                                             else
                                                             {
                                                                 <input type="hidden" name="role" value="Admin" />
-                                                                <button type="submit" class="btn btn-sm btn-outline-success" onclick="return confirm('@member.Username beheerder maken?');">Maak beheerder</button>
+                                                                <button type="submit" class="btn btn-sm btn-outline-success" onclick="return confirm('Make @member.Username an administrator?');">Make administrator</button>
                                                             }
                                                         </form>
                                                     }
@@ -158,7 +158,7 @@
                                                         <form method="post" asp-page-handler="RemoveMember" class="d-inline">
                                                             <input type="hidden" name="serverId" value="@Model.ServerId" />
                                                             <input type="hidden" name="userId" value="@member.UserId" />
-                                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Weet je zeker dat je @member.Username uit deze server wilt verwijderen?');">Verwijderen</button>
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to remove @member.Username from this server?');">Remove</button>
                                                         </form>
                                                     }
                                                 </div>
@@ -175,8 +175,8 @@
     </div>
 
     <p class="text-muted small mt-3">
-        Alleen de servereigenaar kan leden beheerder maken of die rol intrekken. Beheerders kunnen gewone leden verwijderen.
-        De servereigenaar kan niet worden verwijderd.
+        Only the server owner can promote members to administrator or revoke that role. Administrators can remove regular members.
+        The server owner cannot be removed.
     </p>
 </div>
 </div>

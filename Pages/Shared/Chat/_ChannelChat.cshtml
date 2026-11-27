@@ -21,11 +21,11 @@
                 }
                 else if (hasSelectedServer)
                 {
-                    <span>Deze Studyroom heeft nog geen channels.</span>
+                    <span>This study room does not have any channels yet.</span>
                 }
                 else
                 {
-                    <span>Selecteer een Studyroom om de channels te bekijken.</span>
+                    <span>Select a study room to view its channels.</span>
                 }
             </p>
         </div>
@@ -38,9 +38,9 @@
                     <a asp-page="/Servers/Manage"
                        asp-route-serverId="@Model.SelectedServerId.Value"
                        class="btn-pill-action"
-                       title="Serverleden beheren">
+                       title="Manage server members">
                         <span>⚙</span>
-                        <span>Leden beheren</span>
+                        <span>Manage members</span>
                     </a>
                 }
                 @if (selectedChannel != null)
@@ -68,7 +68,7 @@
                             <button type="button" class="channel-add-button" data-create-channel-empty data-server-id="@Model.SelectedServerId.Value" title="Create channel" aria-label="Create channel">+</button>
                         }
                     </div>
-                    <p class="empty-room-text" style="padding: 10px 12px;">Nog geen channels</p>
+                    <p class="empty-room-text" style="padding: 10px 12px;">No channels yet</p>
                 </section>
             }
             else
@@ -137,14 +137,14 @@
                     <span class="hero-tag">STUDYROOM</span>
                     @if (hasSelectedServer)
                     {
-                        <h2 class="hero-title">Deze Studyroom heeft nog geen channels</h2>
-                        <p class="hero-sub">Deze Studyroom blijft gewoon bestaan. Er worden geen channels van andere Studyrooms getoond.</p>
+                        <h2 class="hero-title">This study room does not have any channels yet</h2>
+                        <p class="hero-sub">This study room will remain available. Channels from other study rooms will not be displayed.</p>
                     }
                     else
                     {
-                        <h2 class="hero-title">Geen Studyroom geselecteerd</h2>
-                        <p class="hero-sub">Selecteer links een Studyroom of maak een nieuwe Studyroom aan.</p>
-                        <a asp-page="/Servers/Create" class="studycord-btn-primary" style="display: inline-block; width: fit-content; margin-top: 14px; text-decoration: none;">Studyroom aanmaken</a>
+                        <h2 class="hero-title">No study room selected</h2>
+                        <p class="hero-sub">Select a study room on the left or create a new study room.</p>
+                        <a asp-page="/Servers/Create" class="studycord-btn-primary" style="display: inline-block; width: fit-content; margin-top: 14px; text-decoration: none;">Create study room</a>
                     }
                 </div>
             </div>
@@ -248,7 +248,7 @@
                     createButton.disabled = true;
                     try {
                         const tokenResponse = await fetch('/account/token', { credentials: 'same-origin' });
-                        if (!tokenResponse.ok) throw new Error('Je sessie is verlopen. Log opnieuw in.');
+                        if (!tokenResponse.ok) throw new Error('Your session has expired. Please log in again.');
                         const tokenPayload = await tokenResponse.json();
                         const apiBase = new URL('@(Configuration["ApiUrl"] ?? "http://localhost:5065/")', window.location.origin);
                         if (window.location.protocol === 'https:' && apiBase.protocol === 'http:' && apiBase.hostname === 'localhost') {
