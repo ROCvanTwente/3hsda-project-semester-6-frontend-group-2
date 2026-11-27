@@ -22,6 +22,8 @@ public class IndexModel : PageModel
     public int? SelectedChannelId { get; set; }
     public int CurrentUserId { get; set; }
     public bool CanModerateChannel { get; set; }
+    public int? SelectedServerId { get; set; }
+    public bool CanManageServerMembers { get; set; }
 
     public async Task OnGetAsync(string? serverName, int? channelId)
     {
@@ -54,6 +56,29 @@ public class IndexModel : PageModel
         {
             var client = _httpClientFactory.CreateClient("StudyCordApi");
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var serversResponse = await client.GetAsync("api/servers");
+            if (serversResponse.IsSuccessStatusCode)
+            {
+                var serversJson = await serversResponse.Content.ReadAsStringAsync();
+                var servers = JsonSerializer.Deserialize<List<ServerSummaryViewModel>>(serversJson, options) ?? new();
+
+                var selectedServer = !string.IsNullOrWhiteSpace(serverName)
+                    ? servers.FirstOrDefault(server => server.Name.Equals(serverName, StringComparison.OrdinalIgnoreCase))
+                    : null;
+
+                if (selectedServer != null)
+                {
+                    SelectedServerId = selectedServer.Id;
+                    CanManageServerMembers = selectedServer.CurrentUserRole.Equals("Owner", StringComparison.OrdinalIgnoreCase)
+                        || selectedServer.CurrentUserRole.Equals("Admin", StringComparison.OrdinalIgnoreCase);
+                    // Ook zonder bestaande channels bepalen we de rechten vanuit de serverrol.
+                    CanModerateChannel = selectedServer.CurrentUserRole.Equals("Owner", StringComparison.OrdinalIgnoreCase)
+                        || selectedServer.CurrentUserRole.Equals("Admin", StringComparison.OrdinalIgnoreCase)
+                        || selectedServer.CurrentUserRole.Equals("Moderator", StringComparison.OrdinalIgnoreCase);
+                }
+            }
+
             var channelsResponse = await client.GetAsync("api/channels");
             if (channelsResponse.IsSuccessStatusCode)
             {
@@ -61,16 +86,29 @@ public class IndexModel : PageModel
                 Channels = JsonSerializer.Deserialize<List<ChatChannelViewModel>>(channelsJson, options) ?? new();
             }
 
-            if (!string.IsNullOrWhiteSpace(serverName))
+            if (!SelectedServerId.HasValue && channelId.HasValue)
             {
-                var matchingChannels = Channels
+                var channelServer = Channels.FirstOrDefault(channel => channel.Id == channelId.Value);
+                if (channelServer != null)
+                {
+                    SelectedServerId = channelServer.ServerId;
+                    // CanModerateChannel wordt hieronder bepaald op basis van het geselecteerde kanaal.
+                }
+            }
+
+            if (SelectedServerId.HasValue)
+            {
+                // Filter op het unieke server-ID, zodat een lege Studyroom nooit
+                // channels van een andere Studyroom kan tonen (ook na een channel-link).
+                Channels = Channels
+                    .Where(channel => channel.ServerId == SelectedServerId.Value)
+                    .ToList();
+            }
+            else if (!string.IsNullOrWhiteSpace(serverName))
+            {
+                Channels = Channels
                     .Where(channel => channel.ServerName.Equals(serverName, StringComparison.OrdinalIgnoreCase))
                     .ToList();
-
-                if (matchingChannels.Count > 0)
-                {
-                    Channels = matchingChannels;
-                }
             }
 
             SelectedChannelId = channelId.HasValue && Channels.Any(channel => channel.Id == channelId.Value)
@@ -82,6 +120,8 @@ public class IndexModel : PageModel
             {
                 CurrentUserId = activeChannel.CurrentUserId;
                 CanModerateChannel = activeChannel.CanModerate;
+                CanManageServerMembers = activeChannel.CanModerate;
+                SelectedServerId = activeChannel.ServerId;
             }
 
             if (SelectedChannelId.HasValue)
@@ -127,6 +167,13 @@ public class IndexModel : PageModel
             }
         }
     }
+}
+
+public class ServerSummaryViewModel
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string CurrentUserRole { get; set; } = string.Empty;
 }
 
 public class ChatFriendViewModel

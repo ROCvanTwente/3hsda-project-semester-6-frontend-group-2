@@ -1,0 +1,182 @@
+@page "{serverId:int}"
+@model StudyCord.Frontend.Pages.Servers.ManageModel
+@{
+    ViewData["Title"] = $"Serverleden beheren - {Model.ServerName}";
+}
+
+<style>
+    .server-manage-page {
+        min-height: 100%;
+        background: #000;
+        color: #fff;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+    }
+
+    .server-manage-page h1,
+    .server-manage-page h2,
+    .server-manage-page h3,
+    .server-manage-page label,
+    .server-manage-page th,
+    .server-manage-page td,
+    .server-manage-page p,
+    .server-manage-page strong {
+        color: #fff;
+    }
+
+    .server-manage-page .text-muted {
+        color: #b8b8b8 !important;
+    }
+
+    .server-manage-page .card,
+    .server-manage-page .card-header,
+    .server-manage-page .card-body {
+        background: #111;
+        color: #fff;
+        border-color: #383838;
+    }
+
+    .server-manage-page .table {
+        --bs-table-bg: #111;
+        --bs-table-color: #fff;
+        --bs-table-border-color: #383838;
+        --bs-table-hover-bg: #222;
+        --bs-table-hover-color: #fff;
+        color: #fff;
+        margin-bottom: 0;
+    }
+
+    .server-manage-page .table thead th {
+        background: #1b1b1b;
+        color: #fff;
+    }
+</style>
+
+<div class="server-manage-page">
+<div class="container-fluid py-4" style="max-width: 1000px;">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Serverleden beheren</h1>
+            <p class="text-muted mb-0">@Model.ServerName</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-page="/Index" asp-route-serverName="@Model.ServerName" class="btn btn-outline-light">Terug naar server</a>
+            @if (Model.CurrentUserRole.Equals("Owner", StringComparison.OrdinalIgnoreCase))
+            {
+                <form method="post" asp-page-handler="DeleteServer"
+                      onsubmit="return confirm('Weet je zeker dat je de Studyroom @Model.ServerName volledig wilt verwijderen? Alle bijbehorende channels en berichten worden ook verwijderd.');">
+                    <input type="hidden" name="serverId" value="@Model.ServerId" />
+                    <button type="submit" class="btn btn-danger">Studyroom verwijderen</button>
+                </form>
+            }
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success" role="alert">@successMessage</div>
+    }
+    @if (TempData["ErrorMessage"] is string tempError)
+    {
+        <div class="alert alert-danger" role="alert">@tempError</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <strong>Leden (@Model.Members.Count)</strong>
+            <span class="badge bg-secondary">Jouw rol: @Model.CurrentUserRole</span>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.Members.Count == 0)
+            {
+                <p class="p-3 mb-0">Er zijn geen serverleden gevonden.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Gebruiker</th>
+                                <th>Rol</th>
+                                <th>Lid sinds</th>
+                                @if (Model.CanRemoveMembers || Model.CanAssignAdmin)
+                                {
+                                    <th>Acties</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var member in Model.Members)
+                            {
+                                <tr>
+                                    <td>@member.Username</td>
+                                    <td>
+                                        @if (member.Role == "Owner")
+                                        {
+                                            <span class="badge bg-primary">Eigenaar</span>
+                                        }
+                                        else if (member.Role == "Admin")
+                                        {
+                                            <span class="badge bg-success">Beheerder</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Lid</span>
+                                        }
+                                    </td>
+                                    <td>@member.JoinedAt.ToLocalTime().ToString("dd-MM-yyyy")</td>
+                                    @if (Model.CanRemoveMembers || Model.CanAssignAdmin)
+                                    {
+                                        <td>
+                                            @if (member.Role != "Owner")
+                                            {
+                                                <div class="d-flex flex-wrap gap-2">
+                                                    @if (Model.CanAssignAdmin)
+                                                    {
+                                                        <form method="post" asp-page-handler="UpdateRole" class="d-inline">
+                                                            <input type="hidden" name="serverId" value="@Model.ServerId" />
+                                                            <input type="hidden" name="userId" value="@member.UserId" />
+                                                            @if (member.Role == "Admin")
+                                                            {
+                                                                <input type="hidden" name="role" value="Member" />
+                                                                <button type="submit" class="btn btn-sm btn-outline-warning" onclick="return confirm('Wil je de beheerdersrol van @member.Username intrekken?');">Beheerder intrekken</button>
+                                                            }
+                                                            else
+                                                            {
+                                                                <input type="hidden" name="role" value="Admin" />
+                                                                <button type="submit" class="btn btn-sm btn-outline-success" onclick="return confirm('@member.Username beheerder maken?');">Maak beheerder</button>
+                                                            }
+                                                        </form>
+                                                    }
+                                                    @if (Model.CanRemoveMembers && (member.Role != "Admin" || Model.CanAssignAdmin))
+                                                    {
+                                                        <form method="post" asp-page-handler="RemoveMember" class="d-inline">
+                                                            <input type="hidden" name="serverId" value="@Model.ServerId" />
+                                                            <input type="hidden" name="userId" value="@member.UserId" />
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Weet je zeker dat je @member.Username uit deze server wilt verwijderen?');">Verwijderen</button>
+                                                        </form>
+                                                    }
+                                                </div>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <p class="text-muted small mt-3">
+        Alleen de servereigenaar kan leden beheerder maken of die rol intrekken. Beheerders kunnen gewone leden verwijderen.
+        De servereigenaar kan niet worden verwijderd.
+    </p>
+</div>
+</div>
