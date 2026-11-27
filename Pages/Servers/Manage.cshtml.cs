@@ -47,7 +47,7 @@ public class ManageModel : PageModel
             var membersResponse = await client.GetAsync($"api/servers/{serverId}/members");
             if (!membersResponse.IsSuccessStatusCode)
             {
-                ErrorMessage = "De serverleden konden niet worden opgehaald.";
+                ErrorMessage = "Could not retrieve server members.";
                 return Page();
             }
 
