@@ -1,14 +1,14 @@
 @page
 @model StudyCord.Frontend.Pages.Friends.IndexModel
 @{
-    ViewData["Title"] = "Vrienden - StudyCord";
+    ViewData["Title"] = "Friends";
 }
 
 <!-- FRIENDS TOP SUBBAR -->
 <div class="friends-subbar">
     <div class="friends-title-wrap">
         <span>👥</span>
-        <span>Vrienden</span>
+        <span>Friends</span>
     </div>
 
     <nav class="friends-tabs">
@@ -20,13 +20,13 @@
 
         <a asp-page="/Friends/Index" asp-route-activeTab="all" 
            class="friends-tab @(Model.ActiveTab.ToLower() == "all" ? "active" : "")">
-            <span>Alle vrienden</span>
+            <span>All Friends</span>
             <span class="friends-badge">@Model.AcceptedCount</span>
         </a>
 
         <a asp-page="/Friends/Index" asp-route-activeTab="pending" 
            class="friends-tab @(Model.ActiveTab.ToLower() == "pending" ? "active" : "")">
-            <span>In afwachting</span>
+            <span>Pending</span>
             @if (Model.PendingCount > 0)
             {
                 <span class="friends-badge" style="background-color: rgba(251, 146, 60, 0.2); color: #fb923c;">@Model.PendingCount</span>
@@ -35,7 +35,7 @@
 
         <a asp-page="/Friends/Index" asp-route-activeTab="blocked" 
            class="friends-tab @(Model.ActiveTab.ToLower() == "blocked" ? "active" : "")">
-            <span>Geblokkeerd</span>
+            <span>Blocked</span>
             @if (Model.BlockedCount > 0)
             {
                 <span class="friends-badge" style="background-color: var(--danger-bg); color: var(--danger);">@Model.BlockedCount</span>
@@ -46,7 +46,7 @@
            class="btn-add-friend-pill @(Model.ActiveTab.ToLower() == "add" ? "btn-add-friend-pill-active" : "")" 
            style="margin-left: 8px;">
             <span>+</span>
-            <span>Vriend toevoegen</span>
+            <span>Add Friend</span>
         </a>
     </nav>
 </div>
@@ -58,7 +58,7 @@
         <div class="alert-success-banner">
             <span style="font-size: 1.1rem;">✓</span>
             <div>
-                <strong>Gelukt!</strong> @TempData["SuccessMessage"]
+                <strong>Success!</strong> @TempData["SuccessMessage"]
             </div>
         </div>
     }
@@ -68,55 +68,55 @@
         <div class="alert-error-banner">
             <span style="font-size: 1.1rem;">⚠️</span>
             <div>
-                <strong>Let op:</strong> @TempData["ErrorMessage"]
+                <strong>Notice:</strong> @TempData["ErrorMessage"]
             </div>
         </div>
     }
 
     @if (Model.ActiveTab.ToLower() == "add")
     {
-        <!-- ==================== TAB: VRIEND TOEVOEGEN & GEBRUIKERS ZOEKEN ==================== -->
+        <!-- ==================== TAB: ADD FRIEND & SEARCH USERS ==================== -->
         <div class="add-friend-card">
-            <h2 class="add-friend-title">VOEG EEN VRIEND TOE</h2>
+            <h2 class="add-friend-title">ADD A FRIEND</h2>
             <p class="add-friend-subtitle">
-                Je kunt een vriend toevoegen met hun StudyCord gebruikersnaam. Zoek studiegenoten of voer hun naam direct in.
+                You can add a friend using their StudyCord username. Search for classmates or enter their name directly.
             </p>
 
             <form method="post" asp-page-handler="SendRequest" class="add-friend-form">
                 <div class="add-friend-input-wrapper">
                     <input type="text" name="targetUsername" id="directUsernameInput"
-                           placeholder="Voer een gebruikersnaam in (bijv. Daan, Sanne, Liam)..." 
+                           placeholder="Enter a username (e.g. Daan, Sanne, Liam)..." 
                            class="add-friend-input" 
                            autocomplete="off" 
                            required />
                     <button type="submit" id="btnSendRequest" class="btn-send-request">
-                        Vriendschapsverzoek versturen
+                        Send Friend Request
                     </button>
                 </div>
             </form>
         </div>
 
-        <!-- ZOEKFUNCTIE VOOR GEBRUIKERS (TASK 2) -->
+        <!-- USER SEARCH FUNCTION -->
         <div class="user-search-section">
             <div class="friends-count-title" style="margin-bottom: 10px;">
-                ZOEK STUDIEGENOTEN OP GEBRUIKERSNAAM
+                SEARCH CLASSMATES BY USERNAME
             </div>
 
             <div class="friends-search-box">
                 <span>🔍</span>
                 <input type="text" id="liveUserSearchInput" 
-                       placeholder="Typ een gebruikersnaam om direct in StudyCord te zoeken..." 
+                       placeholder="Type a username to search directly on StudyCord..." 
                        class="friends-search-input" 
                        autocomplete="off" />
-                <span id="searchSpinner" style="display: none; font-size: 0.85rem; color: var(--primary-green);">Zoeken...</span>
+                <span id="searchSpinner" style="display: none; font-size: 0.85rem; color: var(--primary-green);">Searching...</span>
             </div>
 
             <div id="liveSearchResultsContainer" class="search-results-list" style="margin-top: 14px;">
-                <!-- Resultaten worden hier dynamisch gerenderd via JavaScript -->
+                <!-- Results rendered dynamically via JavaScript -->
                 @if (Model.SuggestedUsers.Any())
                 {
                     <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase;">
-                        Suggesties van studiegenoten
+                        Suggested classmates
                     </div>
                     @foreach (var user in Model.SuggestedUsers)
                     {
@@ -147,29 +147,29 @@
                                     <form method="post" asp-page-handler="SendRequest" style="margin: 0;">
                                         <input type="hidden" name="targetUsername" value="@user.Username" />
                                         <button type="submit" class="btn-action-pill btn-action-add">
-                                            + Vriend toevoegen
+                                            + Add Friend
                                         </button>
                                     </form>
                                 }
                                 else if (user.RelationStatus == "Accepted")
                                 {
-                                    <span class="status-badge-inline status-badge-accepted">✓ Al vrienden</span>
+                                    <span class="status-badge-inline status-badge-accepted">✓ Already friends</span>
                                 }
                                 else if (user.RelationStatus == "PendingIncoming")
                                 {
                                     <form method="post" asp-page-handler="Accept" asp-route-friendshipId="@user.FriendshipId" style="margin: 0;">
                                         <button type="submit" class="btn-action-pill btn-action-accept">
-                                            ✓ Accepteren
+                                            ✓ Accept
                                         </button>
                                     </form>
                                 }
                                 else if (user.RelationStatus == "PendingOutgoing")
                                 {
-                                    <span class="status-badge-inline status-badge-pending">⏳ Verzoek verzonden</span>
+                                    <span class="status-badge-inline status-badge-pending">⏳ Request sent</span>
                                 }
                                 else if (user.RelationStatus == "Blocked")
                                 {
-                                    <span class="status-badge-inline status-badge-blocked">🚫 Geblokkeerd</span>
+                                    <span class="status-badge-inline status-badge-blocked">🚫 Blocked</span>
                                 }
                             </div>
                         </div>
@@ -180,19 +180,19 @@
     }
     else
     {
-        <!-- ==================== TABS: ONLINE, ALLE VRIENDEN, IN AFWACHTING, GEBLOKKEERD ==================== -->
+        <!-- ==================== TABS: ONLINE, ALL FRIENDS, PENDING, BLOCKED ==================== -->
         <!-- Search Box inside list -->
         <div class="friends-search-box">
             <span>🔍</span>
             <input type="text" id="friendSearchInput" 
-                   placeholder="Zoek in deze lijst op naam of studievak..." 
+                   placeholder="Search this list by name or subject..." 
                    class="friends-search-input" 
                    autocomplete="off" />
         </div>
 
         <!-- Section Header Title -->
         <div class="friends-count-title">
-            @Model.ActiveTab.ToUpper() — <span id="displayedCount">@Model.DisplayedFriends.Count</span>
+            @(Model.ActiveTab.ToLower() == "all" ? "ALL FRIENDS" : Model.ActiveTab.ToUpper()) — <span id="displayedCount">@Model.DisplayedFriends.Count</span>
         </div>
 
         @if (Model.DisplayedFriends.Any())
@@ -228,17 +228,17 @@
                                     @friend.Username
                                     @if (friend.FriendshipStatus == "Blocked")
                                     {
-                                        <span class="status-tag-blocked">(Geblokkeerd)</span>
+                                        <span class="status-tag-blocked">(Blocked)</span>
                                     }
                                     else if (friend.FriendshipStatus == "Pending")
                                     {
                                         if (friend.IsIncoming)
                                         {
-                                            <span class="status-tag-pending-in">(Inkomend verzoek)</span>
+                                            <span class="status-tag-pending-in">(Incoming request)</span>
                                         }
                                         else
                                         {
-                                            <span class="status-tag-pending-out">(Verzoek verstuurd)</span>
+                                            <span class="status-tag-pending-out">(Request sent)</span>
                                         }
                                     }
                                 </div>
@@ -251,24 +251,24 @@
                             {
                                 @if (friend.IsIncoming)
                                 {
-                                    <!-- Accepteren -->
+                                    <!-- Accept -->
                                     <form method="post" asp-page-handler="Accept" asp-route-friendshipId="@friend.FriendshipId" style="margin: 0;">
-                                        <button type="submit" class="friend-action-btn btn-accept" title="Verzoek accepteren">
+                                        <button type="submit" class="friend-action-btn btn-accept" title="Accept request">
                                             <span>✓</span>
                                         </button>
                                     </form>
-                                    <!-- Weigeren -->
+                                    <!-- Decline -->
                                     <form method="post" asp-page-handler="Reject" asp-route-friendshipId="@friend.FriendshipId" style="margin: 0;">
-                                        <button type="submit" class="friend-action-btn btn-reject" title="Verzoek weigeren">
+                                        <button type="submit" class="friend-action-btn btn-reject" title="Decline request">
                                             <span>✕</span>
                                         </button>
                                     </form>
                                 }
                                 else
                                 {
-                                    <!-- Verzonden verzoek annuleren -->
+                                    <!-- Cancel sent request -->
                                     <form method="post" asp-page-handler="Reject" asp-route-friendshipId="@friend.FriendshipId" style="margin: 0;">
-                                        <button type="submit" class="friend-action-btn btn-reject" title="Verzoek annuleren">
+                                        <button type="submit" class="friend-action-btn btn-reject" title="Cancel request">
                                             <span>✕</span>
                                         </button>
                                     </form>
@@ -276,30 +276,30 @@
                             }
                             else if (friend.FriendshipStatus == "Blocked")
                             {
-                                <!-- Deblokkeren -->
+                                <!-- Unblock -->
                                 <form method="post" asp-page-handler="Unblock" asp-route-friendshipId="@friend.FriendshipId" style="margin: 0;">
-                                    <button type="submit" class="btn-action-pill btn-action-unblock" title="Blokkade opheffen">
-                                        Deblokkeren
+                                    <button type="submit" class="btn-action-pill btn-action-unblock" title="Unblock user">
+                                        Unblock
                                     </button>
                                 </form>
                             }
                             else
                             {
-                                <!-- 1. Stuur DM -->
-                                <a asp-page="/Index" asp-route-dm="@friend.Username" title="Stuur privébericht naar @friend.Username" class="friend-action-btn">
+                                <!-- 1. Send DM -->
+                                <a asp-page="/Index" asp-route-dm="@friend.Username" title="Send direct message to @friend.Username" class="friend-action-btn">
                                     <span>💬</span>
                                 </a>
 
-                                <!-- 2. Vriend verwijderen (Custom StudyCord Modal) -->
+                                <!-- 2. Remove friend (Custom StudyCord Modal) -->
                                 <button type="button" class="friend-action-btn btn-remove" 
-                                        title="Vriend verwijderen"
+                                        title="Remove friend"
                                         onclick="openConfirmModal('remove', @friend.FriendshipId, '@friend.Username')">
                                     <span>✕</span>
                                 </button>
 
-                                <!-- 3. Blokkeren (Custom StudyCord Modal) -->
+                                <!-- 3. Block user (Custom StudyCord Modal) -->
                                 <button type="button" class="friend-action-btn btn-block" 
-                                        title="Gebruiker blokkeren"
+                                        title="Block user"
                                         onclick="openConfirmModal('block', @friend.FriendshipId, '@friend.Username')">
                                     <span>🚫</span>
                                 </button>
@@ -323,17 +323,17 @@
                 <div style="font-weight: 600; font-size: 1.05rem; color: var(--text-primary); margin-bottom: 6px;">
                     @(Model.ActiveTab.ToLower() switch
                     {
-                        "pending" => "Geen openstaande vriendschapsverzoeken",
-                        "blocked" => "Je hebt geen geblokkeerde gebruikers",
-                        _ => "Geen vrienden gevonden in deze lijst"
+                        "pending" => "No pending friend requests",
+                        "blocked" => "You have no blocked users",
+                        _ => "No friends found in this list"
                     })
                 </div>
                 <div style="font-size: 0.85rem;">
                     @(Model.ActiveTab.ToLower() switch
                     {
-                        "pending" => "Wanneer iemand je een verzoek stuurt, zie je dat hier verschijnen.",
-                        "blocked" => "Gebruikers die je blokkeert kunnen je geen berichten meer sturen en verschijnen hier.",
-                        _ => "Nodig studiegenoten uit via '+ Vriend toevoegen' om samen te studeren!"
+                        "pending" => "When someone sends you a request, it will appear here.",
+                        "blocked" => "Users you block can no longer send you messages and will appear here.",
+                        _ => "Invite classmates via '+ Add Friend' to study together!"
                     })
                 </div>
             </div>
@@ -347,10 +347,10 @@
         <div class="studycord-modal-header" style="text-align: left; padding: 24px 26px 14px 26px;">
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
                 <span id="confirmModalIcon" style="font-size: 1.35rem;">👤</span>
-                <h2 class="studycord-modal-title" id="confirmModalTitle" style="font-size: 1.22rem; margin: 0;">Vriend verwijderen</h2>
+                <h2 class="studycord-modal-title" id="confirmModalTitle" style="font-size: 1.22rem; margin: 0;">Remove Friend</h2>
             </div>
             <p class="studycord-modal-subtitle" id="confirmModalDescription" style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.5;">
-                Weet je zeker dat je deze vriend wilt verwijderen?
+                Are you sure you want to remove this friend?
             </p>
         </div>
 
@@ -358,10 +358,10 @@
             <input type="hidden" name="friendshipId" id="confirmModalFriendshipId" value="" />
             <div class="studycord-modal-footer" style="padding: 16px 26px; justify-content: flex-end; gap: 12px; background-color: #171c1b;">
                 <button type="button" class="studycord-btn-secondary" onclick="closeConfirmModal()">
-                    Annuleren
+                    Cancel
                 </button>
                 <button type="submit" class="studycord-btn-danger" id="confirmModalSubmitBtn">
-                    Vriend verwijderen
+                    Remove Friend
                 </button>
             </div>
         </form>
@@ -370,7 +370,7 @@
 
 @section Scripts {
     <script>
-        // 1. Snelle filter in bestaande vriendenlijst
+        // 1. Quick filter in existing friends list
         const searchInput = document.getElementById('friendSearchInput');
         const listContainer = document.getElementById('friendsListContainer');
         const countSpan = document.getElementById('displayedCount');
@@ -398,22 +398,25 @@
             });
         }
 
-        // 2. Live zoeken naar gebruikers in de database via de backend API (Task 2)
+        // 2. Live search for users in the database via the authenticated frontend proxy
         const liveUserSearch = document.getElementById('liveUserSearchInput');
         const searchResultsContainer = document.getElementById('liveSearchResultsContainer');
         const searchSpinner = document.getElementById('searchSpinner');
+        const antiForgeryToken = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
         let searchTimeout = null;
 
         async function fetchAndRenderUsers(query = '') {
             if (searchSpinner) searchSpinner.style.display = 'inline';
             try {
-                const response = await fetch(`http://localhost:5065/api/friends/search?query=${encodeURIComponent(query)}`);
+                const response = await fetch(`/account/friends-search?query=${encodeURIComponent(query)}`, {
+                    credentials: 'same-origin'
+                });
                 if (response.ok) {
                     const users = await response.json();
                     renderSearchResults(users, query);
                 }
             } catch (e) {
-                console.error('Fout bij zoeken:', e);
+                console.error('Search error:', e);
             } finally {
                 if (searchSpinner) searchSpinner.style.display = 'none';
             }
@@ -425,7 +428,7 @@
                 clearTimeout(searchTimeout);
 
                 if (query.length === 0) {
-                    // Als de zoekterm is gewist/leeggemaakt, direct alle studiegenoten herstellen!
+                    // Restore all classmates immediately when search input is cleared
                     fetchAndRenderUsers('');
                     return;
                 }
@@ -443,14 +446,14 @@
                 searchResultsContainer.innerHTML = `
                     <div class="friends-empty-box" style="padding: 24px;">
                         <div style="font-size: 1.5rem; margin-bottom: 8px;">🔍</div>
-                        <div style="color: var(--text-primary); font-weight: 600;">Geen gebruikers gevonden</div>
-                        <div style="font-size: 0.85rem; color: var(--text-muted);">Er is niemand met "${escapeHtml(query)}" gevonden.</div>
+                        <div style="color: var(--text-primary); font-weight: 600;">No users found</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">No one matching "${escapeHtml(query)}" was found.</div>
                     </div>
                 `;
                 return;
             }
 
-            const titleText = query.length === 0 ? `STUDIEGENOTEN IN STUDYCORD (${users.length})` : `Gevonden gebruikers (${users.length})`;
+            const titleText = query.length === 0 ? `CLASSMATES ON STUDYCORD (${users.length})` : `Found users (${users.length})`;
             let html = `
                 <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase;">
                     ${titleText}
@@ -464,26 +467,28 @@
                 if (u.relationStatus === 'None') {
                     actionHtml = `
                         <form method="post" action="/Friends?handler=SendRequest" style="margin: 0;">
+                            <input type="hidden" name="__RequestVerificationToken" value="${escapeHtml(antiForgeryToken)}" />
                             <input type="hidden" name="targetUsername" value="${escapeHtml(u.username)}" />
                             <button type="submit" class="btn-action-pill btn-action-add">
-                                + Vriend toevoegen
+                                + Add Friend
                             </button>
                         </form>
                     `;
                 } else if (u.relationStatus === 'Accepted') {
-                    actionHtml = `<span class="status-badge-inline status-badge-accepted">✓ Al vrienden</span>`;
+                    actionHtml = `<span class="status-badge-inline status-badge-accepted">✓ Already friends</span>`;
                 } else if (u.relationStatus === 'PendingIncoming') {
                     actionHtml = `
                         <form method="post" action="/Friends?handler=Accept&friendshipId=${u.friendshipId}" style="margin: 0;">
+                            <input type="hidden" name="__RequestVerificationToken" value="${escapeHtml(antiForgeryToken)}" />
                             <button type="submit" class="btn-action-pill btn-action-accept">
-                                ✓ Accepteren
+                                ✓ Accept
                             </button>
                         </form>
                     `;
                 } else if (u.relationStatus === 'PendingOutgoing') {
-                    actionHtml = `<span class="status-badge-inline status-badge-pending">⏳ Verzoek verzonden</span>`;
+                    actionHtml = `<span class="status-badge-inline status-badge-pending">⏳ Request sent</span>`;
                 } else if (u.relationStatus === 'Blocked') {
-                    actionHtml = `<span class="status-badge-inline status-badge-blocked">🚫 Geblokkeerd</span>`;
+                    actionHtml = `<span class="status-badge-inline status-badge-blocked">🚫 Blocked</span>`;
                 }
 
                 html += `
@@ -530,17 +535,17 @@
             confirmFriendshipId.value = friendshipId;
 
             if (actionType === 'remove') {
-                confirmTitle.textContent = 'Vriend verwijderen';
+                confirmTitle.textContent = 'Remove Friend';
                 confirmIcon.textContent = '👤';
-                confirmDesc.innerHTML = `Weet je zeker dat je <strong style="color: var(--text-primary); font-weight: 700;">${escapeHtml(username)}</strong> wilt verwijderen uit je vriendenlijst? Je kunt deze studiegenoot later altijd weer opnieuw toevoegen.`;
-                confirmSubmitBtn.textContent = 'Vriend verwijderen';
+                confirmDesc.innerHTML = `Are you sure you want to remove <strong style="color: var(--text-primary); font-weight: 700;">${escapeHtml(username)}</strong> from your friends list? You can always add this classmate again later.`;
+                confirmSubmitBtn.textContent = 'Remove Friend';
                 confirmSubmitBtn.className = 'studycord-btn-danger';
                 confirmForm.action = `/Friends?handler=Remove&friendshipId=${friendshipId}`;
             } else if (actionType === 'block') {
-                confirmTitle.textContent = 'Gebruiker blokkeren';
+                confirmTitle.textContent = 'Block User';
                 confirmIcon.textContent = '🚫';
-                confirmDesc.innerHTML = `Weet je zeker dat je <strong style="color: var(--text-primary); font-weight: 700;">${escapeHtml(username)}</strong> wilt blokkeren? Geblokkeerde gebruikers kunnen je geen privéberichten meer sturen.`;
-                confirmSubmitBtn.textContent = 'Blokkeren';
+                confirmDesc.innerHTML = `Are you sure you want to block <strong style="color: var(--text-primary); font-weight: 700;">${escapeHtml(username)}</strong>? Blocked users will no longer be able to send you private messages.`;
+                confirmSubmitBtn.textContent = 'Block User';
                 confirmSubmitBtn.className = 'studycord-btn-danger';
                 confirmForm.action = `/Friends?handler=Block&friendshipId=${friendshipId}`;
             }
@@ -554,7 +559,7 @@
             }
         }
 
-        // Sluit modal bij klik buiten de kaart of bij Escape-toets
+        // Close modal when clicking outside the card or pressing Escape
         if (confirmModal) {
             confirmModal.addEventListener('click', function (e) {
                 if (e.target === confirmModal) {

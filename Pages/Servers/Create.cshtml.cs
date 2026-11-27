@@ -49,14 +49,14 @@ public class CreateModel : PageModel
 
             if (response.IsSuccessStatusCode)
             {
-                TempData["SuccessMessage"] = $"Server '{Input.Name}' is succesvol aangemaakt!";
+                TempData["SuccessMessage"] = $"Study room '{Input.Name}' created successfully!";
                 return RedirectToPage("/Index", new { serverName = Input.Name });
             }
             else
             {
                 var errorText = await response.Content.ReadAsStringAsync();
                 _logger.LogWarning("API response error: {Error}", errorText);
-                ModelState.AddModelError(string.Empty, "Er is een fout opgetreden bij de API tijdens het aanmaken van de server.");
+                ModelState.AddModelError(string.Empty, "An error occurred while creating the study room.");
                 return Page();
             }
         }
@@ -64,13 +64,13 @@ public class CreateModel : PageModel
         {
             _logger.LogError(
                 ex,
-                "Backend API offline of niet bereikbaar tijdens het aanmaken van server {ServerName}.",
+                "Backend API offline or unreachable while creating study room {ServerName}.",
                 Input.Name
             );
 
             ModelState.AddModelError(
                 string.Empty,
-                "De server kon niet worden aangemaakt omdat de backend niet bereikbaar is. Probeer het later opnieuw."
+                "Could not create the study room because the backend is currently unavailable. Please try again later."
             );
 
             return Page();
@@ -79,14 +79,14 @@ public class CreateModel : PageModel
 
     public class CreateServerInputModel
     {
-        [Required(ErrorMessage = "Servernaam is een verplicht veld.")]
-        [StringLength(100, MinimumLength = 3, ErrorMessage = "De servernaam moet tussen de 3 en 100 tekens zijn.")]
-        [RegularExpression(@"^[a-zA-Z0-9\s\-_]+$", ErrorMessage = "De servernaam mag alleen letters, cijfers, spaties en koppeltekens bevatten.")]
-        [Display(Name = "Servernaam")]
+        [Required(ErrorMessage = "Study room name is required.")]
+        [StringLength(100, MinimumLength = 3, ErrorMessage = "Study room name must be between 3 and 100 characters.")]
+        [RegularExpression(@"^[a-zA-Z0-9\s\-_]+$", ErrorMessage = "Study room name can only contain letters, numbers, spaces, hyphens, and underscores.")]
+        [Display(Name = "Study Room Name")]
         public string Name { get; set; } = string.Empty;
 
-        [MaxLength(255, ErrorMessage = "De omschrijving mag niet langer zijn dan 255 tekens.")]
-        [Display(Name = "Omschrijving (optioneel)")]
+        [MaxLength(255, ErrorMessage = "Description cannot exceed 255 characters.")]
+        [Display(Name = "Description (optional)")]
         public string? Description { get; set; }
     }
 }
