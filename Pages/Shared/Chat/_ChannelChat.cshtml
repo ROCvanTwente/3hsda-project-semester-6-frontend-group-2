@@ -3,6 +3,7 @@
 @{
     var selectedChannel = Model.Channels.FirstOrDefault(channel => channel.Id == Model.SelectedChannelId);
     var activeServerName = Context.Request.Query["serverName"].ToString();
+    var hasSelectedServer = !string.IsNullOrWhiteSpace(activeServerName);
     if (string.IsNullOrEmpty(activeServerName))
     {
         activeServerName = "StudyCord";
@@ -18,38 +19,99 @@
                 {
                     <span>Messages in #@selectedChannel.Name</span>
                 }
+                else if (hasSelectedServer)
+                {
+                    <span>This study room does not have any channels yet.</span>
+                }
                 else
                 {
-                    <span>Select or create a server with a text channel first.</span>
+                    <span>Select a study room to view its channels.</span>
                 }
             </p>
         </div>
 
-        @if (Model.Channels.Count > 0)
+        @if (Model.SelectedServerId.HasValue || selectedChannel != null)
         {
             <div class="room-header-right">
-                <div class="live-pill">
-                    <span class="live-dot"></span>
-                    <span>Live chat</span>
-                </div>
+                @if (Model.CanManageServerMembers && Model.SelectedServerId.HasValue)
+                {
+                    <a asp-page="/Servers/Manage"
+                       asp-route-serverId="@Model.SelectedServerId.Value"
+                       class="btn-pill-action"
+                       title="Manage server members">
+                        <span>⚙</span>
+                        <span>Manage members</span>
+                    </a>
+                }
+                @if (selectedChannel != null)
+                {
+                    <div class="live-pill">
+                        <span class="live-dot"></span>
+                        <span>Live chat</span>
+                    </div>
+                }
             </div>
         }
     </div>
 
     <div class="chat-workspace">
-    @if (Model.Channels.Count > 0)
+    @if (Model.SelectedServerId.HasValue)
+    {
+        <nav class="channel-navigation" aria-label="Text channels">
+            @if (Model.Channels.Count == 0)
+            {
+                <section class="channel-server-group">
+                    <div class="channel-server-heading">
+                        <span>@activeServerName</span>
+                        @if (Model.CanModerateChannel)
+                        {
+                            <button type="button" class="channel-add-button" data-create-channel-empty data-server-id="@Model.SelectedServerId.Value" title="Create channel" aria-label="Create channel">+</button>
+                        }
+                    </div>
+                    <p class="empty-room-text" style="padding: 10px 12px;">No channels yet</p>
+                </section>
+            }
+            else
+            {
+                @foreach (var serverGroup in Model.Channels.GroupBy(channel => new { channel.ServerId, channel.ServerName }))
+                {
+                    <section class="channel-server-group">
+                        <div class="channel-server-heading">
+                            <span>@serverGroup.Key.ServerName</span>
+                            @if (Model.CanModerateChannel && Model.SelectedServerId == serverGroup.Key.ServerId)
+                            {
+                                <button type="button" class="channel-add-button" data-create-channel data-server-id="@serverGroup.Key.ServerId" title="Create channel" aria-label="Create channel">+</button>
+                            }
+                        </div>
+                        @foreach (var channel in serverGroup)
+                        {
+                            <div class="channel-nav-item">
+                                <a class="channel-nav-link @(channel.Id == Model.SelectedChannelId ? "active" : "")"
+                                   asp-page="/Index" asp-route-channelId="@channel.Id">
+                                    <span class="channel-hash">#</span>
+                                    <span>@channel.Name</span>
+                                </a>
+                                @if (Model.CanModerateChannel && channel.Id == Model.SelectedChannelId)
+                                {
+                                    <button type="button" class="channel-edit-button" data-edit-channel="@channel.Id"
+                                            data-channel-name="@channel.Name" title="Edit channel" aria-label="Edit channel">✎</button>
+                                    <button type="button" class="channel-delete-button" data-delete-channel="@channel.Id"
+                                            title="Delete channel" aria-label="Delete channel">×</button>
+                                }
+                            </div>
+                        }
+                    </section>
+                }
+            }
+        </nav>
+    }
+    else if (Model.Channels.Count > 0)
     {
         <nav class="channel-navigation" aria-label="Text channels">
             @foreach (var serverGroup in Model.Channels.GroupBy(channel => new { channel.ServerId, channel.ServerName }))
             {
                 <section class="channel-server-group">
-                    <div class="channel-server-heading">
-                        <span>@serverGroup.Key.ServerName</span>
-                        @if (Model.CanModerateChannel && selectedChannel?.ServerId == serverGroup.Key.ServerId)
-                        {
-                            <button type="button" class="channel-add-button" data-create-channel data-server-id="@serverGroup.Key.ServerId" title="Create channel" aria-label="Create channel">+</button>
-                        }
-                    </div>
+                    <div class="channel-server-heading"><span>@serverGroup.Key.ServerName</span></div>
                     @foreach (var channel in serverGroup)
                     {
                         <div class="channel-nav-item">
@@ -58,13 +120,6 @@
                                 <span class="channel-hash">#</span>
                                 <span>@channel.Name</span>
                             </a>
-                            @if (Model.CanModerateChannel && channel.Id == Model.SelectedChannelId)
-                            {
-                                <button type="button" class="channel-edit-button" data-edit-channel="@channel.Id"
-                                        data-channel-name="@channel.Name" title="Edit channel" aria-label="Edit channel">✎</button>
-                                <button type="button" class="channel-delete-button" data-delete-channel="@channel.Id"
-                                        title="Delete channel" aria-label="Delete channel">×</button>
-                            }
                         </div>
                     }
                 </section>
@@ -79,10 +134,18 @@
             <div class="room-welcome-hero">
                 <div class="hero-icon-box">💬</div>
                 <div class="hero-content">
-                    <span class="hero-tag">MESSAGES</span>
-                    <h2 class="hero-title">No accessible text channel yet</h2>
-                    <p class="hero-sub">Create a server first. StudyCord will automatically create a #general text channel.</p>
-                    <a asp-page="/Servers/Create" class="studycord-btn-primary" style="display: inline-block; width: fit-content; margin-top: 14px; text-decoration: none;">Create server</a>
+                    <span class="hero-tag">STUDYROOM</span>
+                    @if (hasSelectedServer)
+                    {
+                        <h2 class="hero-title">This study room does not have any channels yet</h2>
+                        <p class="hero-sub">This study room will remain available. Channels from other study rooms will not be displayed.</p>
+                    }
+                    else
+                    {
+                        <h2 class="hero-title">No study room selected</h2>
+                        <p class="hero-sub">Select a study room on the left or create a new study room.</p>
+                        <a asp-page="/Servers/Create" class="studycord-btn-primary" style="display: inline-block; width: fit-content; margin-top: 14px; text-decoration: none;">Create study room</a>
+                    }
                 </div>
             </div>
         </div>
@@ -164,6 +227,62 @@
              data-api-base-url="@(Configuration["ApiUrl"] ?? "http://localhost:5065/")"
              hidden></div>
         <script src="~/js/chat/channel-chat.js" asp-append-version="true"></script>
+    }
+    @if (selectedChannel == null && Model.SelectedServerId.HasValue && Model.CanModerateChannel)
+    {
+        <script>
+            (() => {
+                const createButton = document.querySelector('[data-create-channel-empty]');
+                if (!createButton) return;
+
+                createButton.addEventListener('click', async () => {
+                    const name = window.prompt('Choose a name for your new text channel:');
+                    if (name === null) return;
+
+                    const normalizedName = name.trim().replace(/^#+/, '');
+                    if (!normalizedName) {
+                        window.alert('Channel name cannot be empty.');
+                        return;
+                    }
+
+                    createButton.disabled = true;
+                    try {
+                        const tokenResponse = await fetch('/account/token', { credentials: 'same-origin' });
+                        if (!tokenResponse.ok) throw new Error('Your session has expired. Please log in again.');
+                        const tokenPayload = await tokenResponse.json();
+                        const apiBase = new URL('@(Configuration["ApiUrl"] ?? "http://localhost:5065/")', window.location.origin);
+                        if (window.location.protocol === 'https:' && apiBase.protocol === 'http:' && apiBase.hostname === 'localhost') {
+                            apiBase.protocol = 'https:';
+                            apiBase.port = '7177';
+                        }
+
+                        const response = await fetch(new URL('api/channels', apiBase), {
+                            method: 'POST',
+                            credentials: 'include',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${tokenPayload.token}`
+                            },
+                            body: JSON.stringify({
+                                serverId: Number(createButton.dataset.serverId),
+                                name: normalizedName
+                            })
+                        });
+
+                        if (!response.ok) {
+                            const errorBody = await response.json().catch(() => null);
+                            throw new Error(errorBody?.message || errorBody?.title || `Request failed (${response.status}).`);
+                        }
+
+                        const channel = await response.json();
+                        window.location.href = `/?channelId=${encodeURIComponent(channel.id)}`;
+                    } catch (error) {
+                        window.alert(error.message || 'The channel could not be created.');
+                        createButton.disabled = false;
+                    }
+                });
+            })();
+        </script>
     }
     </div>
     </div>
