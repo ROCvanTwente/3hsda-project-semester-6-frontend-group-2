@@ -27,23 +27,23 @@ public class IndexModel : PageModel
     public ProfileDto Profile { get; set; } = new();
 
     [BindProperty]
-    [Required(ErrorMessage = "Gebruikersnaam is verplicht.")]
-    [StringLength(50, MinimumLength = 3, ErrorMessage = "Gebruikersnaam moet tussen 3 en 50 tekens lang zijn.")]
+    [Required(ErrorMessage = "Username is required.")]
+    [StringLength(50, MinimumLength = 3, ErrorMessage = "Username must be between 3 and 50 characters.")]
     public string Username { get; set; } = string.Empty;
 
     [BindProperty]
-    [MaxLength(100, ErrorMessage = "Persoonlijke status mag maximaal 100 tekens bevatten.")]
+    [MaxLength(100, ErrorMessage = "Custom status cannot exceed 100 characters.")]
     public string? CustomStatus { get; set; }
 
     [BindProperty]
     public string AvailabilityStatus { get; set; } = "Online";
 
     [BindProperty]
-    [MaxLength(500, ErrorMessage = "Bio mag maximaal 500 tekens bevatten.")]
+    [MaxLength(500, ErrorMessage = "Biography cannot exceed 500 characters.")]
     public string? Bio { get; set; }
 
     [BindProperty]
-    [MaxLength(100, ErrorMessage = "Studierichting mag maximaal 100 tekens bevatten.")]
+    [MaxLength(100, ErrorMessage = "Study subject cannot exceed 100 characters.")]
     public string? StudySubject { get; set; }
 
     [BindProperty]
@@ -79,8 +79,8 @@ public class IndexModel : PageModel
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Fout bij ophalen gebruikersprofiel.");
-            TempData["ErrorMessage"] = "Kon profielgegevens niet ophalen van de server.";
+            _logger.LogError(ex, "Error fetching user profile.");
+            TempData["ErrorMessage"] = "Could not load profile details from the server.";
         }
     }
 
@@ -88,7 +88,7 @@ public class IndexModel : PageModel
     {
         if (string.IsNullOrWhiteSpace(Username) || Username.Trim().Length < 3 || Username.Trim().Length > 50)
         {
-            TempData["ErrorMessage"] = "De gebruikersnaam moet tussen 3 en 50 tekens lang zijn.";
+            TempData["ErrorMessage"] = "Username must be between 3 and 50 characters.";
             await LoadProfileAsync();
             return Page();
         }
@@ -126,7 +126,7 @@ public class IndexModel : PageModel
                         role: updatedProfile.Role);
                 }
 
-                TempData["SuccessMessage"] = "Je profielgegevens en beschikbaarheidsstatus zijn succesvol opgeslagen!";
+                TempData["SuccessMessage"] = "Your profile details and availability status have been saved!";
                 return RedirectToPage();
             }
             else
@@ -141,19 +141,19 @@ public class IndexModel : PageModel
                     }
                     else
                     {
-                        TempData["ErrorMessage"] = "Bijwerken van profiel is mislukt.";
+                        TempData["ErrorMessage"] = "Failed to update profile.";
                     }
                 }
                 catch
                 {
-                    TempData["ErrorMessage"] = "Er trad een serverfout op bij het bijwerken van je profiel.";
+                    TempData["ErrorMessage"] = "A server error occurred while updating your profile.";
                 }
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Fout bij opslaan profiel.");
-            TempData["ErrorMessage"] = "Er kon geen verbinding worden gemaakt met de server.";
+            _logger.LogError(ex, "Error saving profile.");
+            TempData["ErrorMessage"] = "Could not connect to the server.";
         }
 
         await LoadProfileAsync();
@@ -164,13 +164,13 @@ public class IndexModel : PageModel
     {
         if (AvatarFile == null || AvatarFile.Length == 0)
         {
-            TempData["ErrorMessage"] = "Selecteer eerst een afbeeldingsbestand om te uploaden.";
+            TempData["ErrorMessage"] = "Please select an image file to upload.";
             return RedirectToPage();
         }
 
         if (AvatarFile.Length > 5 * 1024 * 1024)
         {
-            TempData["ErrorMessage"] = "Het bestand is te groot. De maximale grootte is 5 MB.";
+            TempData["ErrorMessage"] = "The file is too large. Maximum allowed size is 5 MB.";
             return RedirectToPage();
         }
 
@@ -178,7 +178,7 @@ public class IndexModel : PageModel
         var ext = Path.GetExtension(AvatarFile.FileName).ToLowerInvariant();
         if (!allowed.Contains(ext))
         {
-            TempData["ErrorMessage"] = "Alleen afbeeldingsbestanden (.png, .jpg, .jpeg, .webp, .gif) zijn toegestaan.";
+            TempData["ErrorMessage"] = "Only image files (.png, .jpg, .jpeg, .webp, .gif) are allowed.";
             return RedirectToPage();
         }
 
@@ -195,18 +195,18 @@ public class IndexModel : PageModel
             var response = await client.PostAsync("api/profile/avatar", formData);
             if (response.IsSuccessStatusCode)
             {
-                TempData["SuccessMessage"] = "Profielfoto succesvol geüpload en opgeslagen!";
+                TempData["SuccessMessage"] = "Profile picture uploaded and saved successfully!";
             }
             else
             {
                 var errorJson = await response.Content.ReadAsStringAsync();
-                TempData["ErrorMessage"] = "Uploaden van profielfoto is mislukt: " + errorJson;
+                TempData["ErrorMessage"] = "Failed to upload profile picture: " + errorJson;
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Fout bij uploaden profielfoto.");
-            TempData["ErrorMessage"] = "Fout bij uploaden naar server.";
+            _logger.LogError(ex, "Error uploading profile picture.");
+            TempData["ErrorMessage"] = "Error uploading file to the server.";
         }
 
         return RedirectToPage();
@@ -220,17 +220,17 @@ public class IndexModel : PageModel
             var response = await client.DeleteAsync("api/profile/avatar");
             if (response.IsSuccessStatusCode)
             {
-                TempData["SuccessMessage"] = "Profielfoto is verwijderd en hersteld naar standaard.";
+                TempData["SuccessMessage"] = "Profile picture removed and reset to default.";
             }
             else
             {
-                TempData["ErrorMessage"] = "Kon profielfoto niet verwijderen.";
+                TempData["ErrorMessage"] = "Could not remove profile picture.";
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Fout bij verwijderen profielfoto.");
-            TempData["ErrorMessage"] = "Fout bij verbinden met de server.";
+            _logger.LogError(ex, "Error removing profile picture.");
+            TempData["ErrorMessage"] = "Error connecting to the server.";
         }
 
         return RedirectToPage();
@@ -252,12 +252,12 @@ public class IndexModel : PageModel
 
             if (response.IsSuccessStatusCode)
             {
-                TempData["SuccessMessage"] = $"Beschikbaarheidsstatus gewijzigd naar '{status}'!";
+                TempData["SuccessMessage"] = $"Availability status changed to '{status}'!";
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Fout bij statuswissel.");
+            _logger.LogError(ex, "Error updating quick status.");
         }
 
         return RedirectToPage();
@@ -270,13 +270,13 @@ public class IndexModel : PageModel
     {
         if (string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword))
         {
-            TempData["ErrorMessage"] = "Vul zowel je huidige als je nieuwe wachtwoord in.";
+            TempData["ErrorMessage"] = "Please enter both your current and new password.";
             return RedirectToPage();
         }
 
         if (newPassword != confirmNewPassword)
         {
-            TempData["ErrorMessage"] = "De nieuwe wachtwoorden komen niet overeen.";
+            TempData["ErrorMessage"] = "The new passwords do not match.";
             return RedirectToPage();
         }
 
@@ -296,7 +296,7 @@ public class IndexModel : PageModel
 
             if (response.IsSuccessStatusCode)
             {
-                TempData["SuccessMessage"] = "Je wachtwoord is succesvol gewijzigd!";
+                TempData["SuccessMessage"] = "Your password has been updated successfully!";
             }
             else
             {
@@ -310,13 +310,13 @@ public class IndexModel : PageModel
                     }
                 }
                 catch { }
-                TempData["ErrorMessage"] = "Wachtwoord wijzigen is mislukt.";
+                TempData["ErrorMessage"] = "Failed to update password.";
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Fout bij wijzigen wachtwoord.");
-            TempData["ErrorMessage"] = "Kon geen verbinding maken met de server.";
+            _logger.LogError(ex, "Error changing password.");
+            TempData["ErrorMessage"] = "Could not connect to the server.";
         }
 
         return RedirectToPage();

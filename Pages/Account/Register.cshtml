@@ -2,14 +2,14 @@
 @model StudyCord.Frontend.Pages.Account.RegisterModel
 @{
     Layout = "_AuthLayout";
-    ViewData["Title"] = "Account aanmaken";
+    ViewData["Title"] = "Create Account";
 }
 
 <div class="auth-card auth-card-wide">
     <div class="auth-card-header">
-        <div class="auth-badge">NIEUW ACCOUNT</div>
-        <h1 class="auth-title">Registreren op StudyCord</h1>
-        <p class="auth-subtitle">Maak een veilig studentenaccount aan om studieruimtes, chats en vrienden te gebruiken.</p>
+        <div class="auth-badge">NEW ACCOUNT</div>
+        <h1 class="auth-title">Register for StudyCord</h1>
+        <p class="auth-subtitle">Create a secure student account to use study rooms, chats, and friends.</p>
     </div>
 
     @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
@@ -24,84 +24,84 @@
         <input type="hidden" asp-for="ReturnUrl" />
 
         <div class="form-group">
-            <label asp-for="Username" class="form-label">GEBRUIKERSNAAM (3 TOT 50 TEKENS) *</label>
+            <label asp-for="Username" class="form-label">USERNAME (3 TO 50 CHARACTERS) *</label>
             <div class="input-with-icon">
                 <span class="input-icon">&#64;</span>
                 <input asp-for="Username" id="registerUsername" class="form-control-dark"
-                       placeholder="Kies een gebruikersnaam" autocomplete="username" autofocus />
+                       placeholder="Choose a username" autocomplete="username" autofocus />
             </div>
             <span asp-validation-for="Username" class="text-danger small"></span>
         </div>
 
         <div class="form-group">
-            <label asp-for="Email" class="form-label">E-MAILADRES *</label>
+            <label asp-for="Email" class="form-label">EMAIL ADDRESS *</label>
             <div class="input-with-icon">
                 <span class="input-icon">✉️</span>
                 <input asp-for="Email" type="email" id="registerEmail" class="form-control-dark"
-                       placeholder="Bijv. student@school.nl" autocomplete="email" />
+                       placeholder="e.g. student@school.edu" autocomplete="email" />
             </div>
             <span asp-validation-for="Email" class="text-danger small"></span>
         </div>
 
         <div class="form-group">
-            <label asp-for="StudySubject" class="form-label">STUDIERICHTING / VAK (OPTIONEEL)</label>
+            <label asp-for="StudySubject" class="form-label">STUDY SUBJECT / MAJOR (OPTIONAL)</label>
             <div class="input-with-icon">
                 <span class="input-icon">🎓</span>
                 <input asp-for="StudySubject" id="registerSubject" class="form-control-dark"
-                       placeholder="Bijv. Informatica &amp; Wiskunde B" />
+                       placeholder="e.g. Computer Science" />
             </div>
             <span asp-validation-for="StudySubject" class="text-danger small"></span>
         </div>
 
         <div class="form-group">
             <label asp-for="Password" class="form-label">
-                <span>WACHTWOORD *</span>
-                <span id="strengthText" class="strength-label">Voer een sterk wachtwoord in</span>
+                <span>PASSWORD *</span>
+                <span id="strengthText" class="strength-label">Enter a strong password</span>
             </label>
             <div class="input-with-icon input-with-toggle">
                 <span class="input-icon">🔒</span>
                 <input asp-for="Password" type="password" id="registerPassword" class="form-control-dark"
-                       placeholder="Minimaal 8 tekens" autocomplete="new-password" oninput="evaluatePasswordStrength()" />
+                       placeholder="At least 8 characters" autocomplete="new-password" oninput="evaluatePasswordStrength()" />
                 <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('registerPassword', this)"
-                        title="Wachtwoord tonen/verbergen" aria-label="Wachtwoord tonen of verbergen">👁️</button>
+                        title="Show/hide password" aria-label="Show or hide password">👁️</button>
             </div>
             <span asp-validation-for="Password" class="text-danger small"></span>
 
-            <!-- Live wachtwoordsterkte balk en checklist -->
+            <!-- Live password strength bar and checklist -->
             <div class="password-strength-bar">
                 <div class="password-strength-fill" id="strengthFill"></div>
             </div>
             <ul class="password-rules-list" id="passwordRules">
-                <li id="ruleLength" class="rule-item">Minimaal 8 tekens</li>
-                <li id="ruleUpper" class="rule-item">Minimaal 1 hoofdletter (A-Z)</li>
-                <li id="ruleLower" class="rule-item">Minimaal 1 kleine letter (a-z)</li>
-                <li id="ruleDigit" class="rule-item">Minimaal 1 cijfer (0-9)</li>
-                <li id="ruleSpecial" class="rule-item">Minimaal 1 speciaal teken (!&#64;#$%)</li>
+                <li id="ruleLength" class="rule-item">At least 8 characters</li>
+                <li id="ruleUpper" class="rule-item">At least 1 uppercase letter (A-Z)</li>
+                <li id="ruleLower" class="rule-item">At least 1 lowercase letter (a-z)</li>
+                <li id="ruleDigit" class="rule-item">At least 1 number (0-9)</li>
+                <li id="ruleSpecial" class="rule-item">At least 1 special character (!&#64;#$%)</li>
             </ul>
         </div>
 
         <div class="form-group">
-            <label asp-for="ConfirmPassword" class="form-label">BEVESTIG WACHTWOORD *</label>
+            <label asp-for="ConfirmPassword" class="form-label">CONFIRM PASSWORD *</label>
             <div class="input-with-icon input-with-toggle">
                 <span class="input-icon">🛡️</span>
                 <input asp-for="ConfirmPassword" type="password" id="registerConfirmPassword" class="form-control-dark"
-                       placeholder="Herhaal je wachtwoord" autocomplete="new-password" oninput="evaluatePasswordMatch()" />
+                       placeholder="Repeat your password" autocomplete="new-password" oninput="evaluatePasswordMatch()" />
                 <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('registerConfirmPassword', this)"
-                        title="Wachtwoord tonen/verbergen" aria-label="Bevestig wachtwoord tonen of verbergen">👁️</button>
+                        title="Show/hide password" aria-label="Show or hide confirm password">👁️</button>
             </div>
             <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
             <span id="matchHint" class="form-hint"></span>
         </div>
 
         <button type="submit" id="btnRegisterSubmit" class="btn-save-profile auth-submit-btn">
-            <span>Veilig account aanmaken</span>
+            <span>Create secure account</span>
             <span>✓</span>
         </button>
     </form>
 
     <div class="auth-card-footer">
-        <span>Heb je al een account?</span>
-        <a asp-page="/Account/Login" asp-route-returnUrl="@Model.ReturnUrl" class="auth-switch-link">Log hier in</a>
+        <span>Already have an account?</span>
+        <a asp-page="/Account/Login" asp-route-returnUrl="@Model.ReturnUrl" class="auth-switch-link">Sign in here</a>
     </div>
 </div>
 
@@ -145,8 +145,8 @@
                 fill.style.backgroundColor = score <= 2 ? '#ef4444' : (score <= 4 ? '#f59e0b' : '#22c55e');
             }
             if (label) {
-                label.textContent = pwd.length === 0 ? 'Voer een sterk wachtwoord in'
-                    : (score <= 2 ? 'Zwak' : (score <= 4 ? 'Gemiddeld' : 'Sterk'));
+                label.textContent = pwd.length === 0 ? 'Enter a strong password'
+                    : (score <= 2 ? 'Weak' : (score <= 4 ? 'Fair' : 'Strong'));
                 label.style.color = pwd.length === 0 ? '#6b7280'
                     : (score <= 2 ? '#f87171' : (score <= 4 ? '#fbbf24' : '#34d399'));
             }
@@ -164,10 +164,10 @@
                 return;
             }
             if (pwd === confirm) {
-                hint.textContent = '✓ Wachtwoorden komen overeen';
+                hint.textContent = '✓ Passwords match';
                 hint.style.color = '#34d399';
             } else {
-                hint.textContent = 'Wachtwoorden komen nog niet overeen';
+                hint.textContent = 'Passwords do not match yet';
                 hint.style.color = '#f87171';
             }
         }

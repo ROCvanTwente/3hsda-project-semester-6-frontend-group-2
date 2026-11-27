@@ -17,7 +17,7 @@ public class LogoutModel : PageModel
     public async Task<IActionResult> OnPostAsync()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        TempData["AuthNotice"] = "Je bent veilig uitgelogd.";
+        TempData["AuthNotice"] = "You have been signed out safely.";
         return RedirectToPage("/Account/Login");
     }
 }

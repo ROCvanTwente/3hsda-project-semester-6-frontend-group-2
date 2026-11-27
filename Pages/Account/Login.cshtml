@@ -2,14 +2,14 @@
 @model StudyCord.Frontend.Pages.Account.LoginModel
 @{
     Layout = "_AuthLayout";
-    ViewData["Title"] = "Inloggen";
+    ViewData["Title"] = "Sign In";
 }
 
 <div class="auth-card">
     <div class="auth-card-header">
-        <div class="auth-badge">WELKOM TERUG</div>
-        <h1 class="auth-title">Inloggen bij StudyCord</h1>
-        <p class="auth-subtitle">Log in om verder te gaan met je studieruimtes, vrienden en chats.</p>
+        <div class="auth-badge">WELCOME BACK</div>
+        <h1 class="auth-title">Sign in to StudyCord</h1>
+        <p class="auth-subtitle">Sign in to continue to your study rooms, friends, and chats.</p>
     </div>
 
     @if (TempData["AuthNotice"] != null)
@@ -32,23 +32,23 @@
         <input type="hidden" asp-for="ReturnUrl" />
 
         <div class="form-group">
-            <label asp-for="Identifier" class="form-label">GEBRUIKERSNAAM OF E-MAILADRES</label>
+            <label asp-for="Identifier" class="form-label">USERNAME OR EMAIL</label>
             <div class="input-with-icon">
                 <span class="input-icon">👤</span>
                 <input asp-for="Identifier" id="loginIdentifier" class="form-control-dark"
-                       placeholder="Bijv. student@school.nl" autocomplete="username" autofocus />
+                       placeholder="e.g. student@school.edu" autocomplete="username" autofocus />
             </div>
             <span asp-validation-for="Identifier" class="text-danger small"></span>
         </div>
 
         <div class="form-group">
-            <label asp-for="Password" class="form-label">WACHTWOORD</label>
+            <label asp-for="Password" class="form-label">PASSWORD</label>
             <div class="input-with-icon input-with-toggle">
                 <span class="input-icon">🔒</span>
                 <input asp-for="Password" type="password" id="loginPassword" class="form-control-dark"
-                       placeholder="Voer je wachtwoord in" autocomplete="current-password" />
+                       placeholder="Enter your password" autocomplete="current-password" />
                 <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('loginPassword', this)"
-                        title="Wachtwoord tonen/verbergen" aria-label="Wachtwoord tonen of verbergen">👁️</button>
+                        title="Show/hide password" aria-label="Show or hide password">👁️</button>
             </div>
             <span asp-validation-for="Password" class="text-danger small"></span>
         </div>
@@ -56,19 +56,19 @@
         <div class="auth-options-row">
             <label class="auth-checkbox-label">
                 <input asp-for="RememberMe" type="checkbox" class="auth-checkbox" />
-                <span>Ingelogd blijven (7 dagen)</span>
+                <span>Stay signed in (7 days)</span>
             </label>
         </div>
 
         <button type="submit" id="btnLoginSubmit" class="btn-save-profile auth-submit-btn">
-            <span>Inloggen</span>
+            <span>Sign In</span>
             <span>→</span>
         </button>
     </form>
 
     <div class="auth-card-footer">
-        <span>Nog geen StudyCord account?</span>
-        <a asp-page="/Account/Register" asp-route-returnUrl="@Model.ReturnUrl" class="auth-switch-link">Registreer nu</a>
+        <span>Don't have a StudyCord account yet?</span>
+        <a asp-page="/Account/Register" asp-route-returnUrl="@Model.ReturnUrl" class="auth-switch-link">Register now</a>
     </div>
 </div>
 

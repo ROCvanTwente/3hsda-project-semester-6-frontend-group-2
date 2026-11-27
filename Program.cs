@@ -4,7 +4,6 @@ using StudyCord.Frontend.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// HttpContext + Auth Cookie configuratie
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddTransient<BackendAuthHandler>();
 
@@ -24,7 +23,6 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 builder.Services.AddAuthorization();
 
-// Beveilig alle pagina's standaard; sta alleen Account-pagina's en Error anoniem toe
 builder.Services.AddRazorPages(options =>
 {
     options.Conventions.AuthorizeFolder("/");
@@ -40,7 +38,6 @@ builder.Services.AddHttpClient("StudyCordApi", client =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
@@ -53,7 +50,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Same-origin endpoints voor ingelogde browser-scripts (zonder localStorage tokens)
+// Same-origin endpoints for authenticated browser scripts
 app.MapGet("/account/token", async (HttpContext context) =>
 {
     var token = await context.GetTokenAsync("access_token");
@@ -70,6 +67,20 @@ app.MapGet("/account/profile-summary", async (HttpContext context, IHttpClientFa
 {
     var client = httpClientFactory.CreateClient("StudyCordApi");
     var response = await client.GetAsync("api/profile");
+    if (!response.IsSuccessStatusCode)
+    {
+        return Results.StatusCode((int)response.StatusCode);
+    }
+
+    var json = await response.Content.ReadAsStringAsync();
+    context.Response.Headers.CacheControl = "no-store";
+    return Results.Content(json, "application/json");
+}).RequireAuthorization();
+
+app.MapGet("/account/friends-search", async (string? query, HttpContext context, IHttpClientFactory httpClientFactory) =>
+{
+    var client = httpClientFactory.CreateClient("StudyCordApi");
+    var response = await client.GetAsync($"api/friends/search?query={Uri.EscapeDataString(query ?? string.Empty)}");
     if (!response.IsSuccessStatusCode)
     {
         return Results.StatusCode((int)response.StatusCode);

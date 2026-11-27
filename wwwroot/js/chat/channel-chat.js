@@ -222,7 +222,7 @@
                     if (cachedAuthToken) return cachedAuthToken;
                     const tokenResponse = await fetch('/account/token', { credentials: 'same-origin' });
                     if (!tokenResponse.ok) {
-                        throw new Error('Je sessie is verlopen. Log opnieuw in.');
+                        throw new Error('Your session has expired. Please sign in again.');
                     }
                     const payload = await tokenResponse.json();
                     cachedAuthToken = payload.token;
@@ -428,7 +428,7 @@
                             await connection.start();
                             await connection.invoke('JoinChannel', channelId);
                         } catch {
-                            error.textContent = 'Realtime verbinding niet beschikbaar. Messages worden nog wel opgeslagen.';
+                            error.textContent = 'Real-time connection unavailable. Messages will still be saved.';
                             setTimeout(connectToChannel, 5000);
                         }
                     }

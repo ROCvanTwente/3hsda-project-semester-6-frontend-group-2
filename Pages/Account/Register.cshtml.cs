@@ -21,30 +21,30 @@ public class RegisterModel : PageModel
     }
 
     [BindProperty]
-    [Required(ErrorMessage = "Gebruikersnaam is verplicht.")]
-    [StringLength(50, MinimumLength = 3, ErrorMessage = "Gebruikersnaam moet tussen 3 en 50 tekens lang zijn.")]
-    [RegularExpression(@"^[a-zA-Z0-9_\-. ]+$", ErrorMessage = "Alleen letters, cijfers, spaties, _, - en . zijn toegestaan.")]
+    [Required(ErrorMessage = "Username is required.")]
+    [StringLength(50, MinimumLength = 3, ErrorMessage = "Username must be between 3 and 50 characters.")]
+    [RegularExpression(@"^[a-zA-Z0-9_\-. ]+$", ErrorMessage = "Only letters, numbers, spaces, _, -, and . are allowed.")]
     public string Username { get; set; } = string.Empty;
 
     [BindProperty]
-    [Required(ErrorMessage = "E-mailadres is verplicht.")]
-    [EmailAddress(ErrorMessage = "Voer een geldig e-mailadres in.")]
+    [Required(ErrorMessage = "Email address is required.")]
+    [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
     [MaxLength(256)]
     public string Email { get; set; } = string.Empty;
 
     [BindProperty]
-    [MaxLength(100, ErrorMessage = "Studierichting mag maximaal 100 tekens bevatten.")]
+    [MaxLength(100, ErrorMessage = "Study subject cannot exceed 100 characters.")]
     public string? StudySubject { get; set; }
 
     [BindProperty]
-    [Required(ErrorMessage = "Wachtwoord is verplicht.")]
-    [StringLength(100, MinimumLength = 8, ErrorMessage = "Wachtwoord moet minimaal 8 tekens lang zijn.")]
+    [Required(ErrorMessage = "Password is required.")]
+    [StringLength(100, MinimumLength = 8, ErrorMessage = "Password must be at least 8 characters long.")]
     [DataType(DataType.Password)]
     public string Password { get; set; } = string.Empty;
 
     [BindProperty]
-    [Required(ErrorMessage = "Bevestig je wachtwoord.")]
-    [Compare(nameof(Password), ErrorMessage = "De wachtwoorden komen niet overeen.")]
+    [Required(ErrorMessage = "Please confirm your password.")]
+    [Compare(nameof(Password), ErrorMessage = "The passwords do not match.")]
     [DataType(DataType.Password)]
     public string ConfirmPassword { get; set; } = string.Empty;
 
@@ -89,7 +89,7 @@ public class RegisterModel : PageModel
 
             if (!response.IsSuccessStatusCode)
             {
-                ErrorMessage = ExtractErrorMessage(responseJson) ?? "Registreren is mislukt. Controleer je invoer.";
+                ErrorMessage = ExtractErrorMessage(responseJson) ?? "Registration failed. Please check your details.";
                 return Page();
             }
 
@@ -97,7 +97,7 @@ public class RegisterModel : PageModel
             var auth = JsonSerializer.Deserialize<AuthApiResponse>(responseJson, options);
             if (auth == null || string.IsNullOrWhiteSpace(auth.Token))
             {
-                ErrorMessage = "Ongeldig antwoord van de registratieserver.";
+                ErrorMessage = "Invalid response from registration server.";
                 return Page();
             }
 
@@ -111,7 +111,7 @@ public class RegisterModel : PageModel
                 rememberMe: false,
                 role: auth.User.Role);
 
-            TempData["SuccessMessage"] = $"Welkom bij StudyCord, {auth.User.Username}! Je account is aangemaakt en beveiligd.";
+            TempData["SuccessMessage"] = $"Welcome to StudyCord, {auth.User.Username}! Your account has been created and secured.";
 
             if (!string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
             {
@@ -122,8 +122,8 @@ public class RegisterModel : PageModel
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Fout bij registratie van gebruiker {Username}.", Username);
-            ErrorMessage = "De StudyCord-server is tijdelijk niet bereikbaar. Probeer het later opnieuw.";
+            _logger.LogError(ex, "Error registering user {Username}.", Username);
+            ErrorMessage = "The StudyCord server is temporarily unavailable. Please try again later.";
             return Page();
         }
     }
@@ -138,10 +138,7 @@ public class RegisterModel : PageModel
                 return msg.GetString();
             }
         }
-        catch
-        {
-            // Negeer niet-JSON antwoorden
-        }
+        catch { }
 
         return null;
     }
