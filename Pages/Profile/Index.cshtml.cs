@@ -322,6 +322,54 @@ public class IndexModel : PageModel
         return RedirectToPage();
     }
 
+    public async Task<IActionResult> OnPostDeleteAccountAsync(
+        string deleteCurrentPassword,
+        string deleteConfirmationText)
+    {
+        if (string.IsNullOrWhiteSpace(deleteCurrentPassword))
+        {
+            TempData["ErrorMessage"] = "Please enter your current password to confirm your identity.";
+            return RedirectToPage();
+        }
+
+        var trimmedConfirmation = deleteConfirmationText?.Trim();
+        if (!string.Equals(trimmedConfirmation, "DELETE", StringComparison.OrdinalIgnoreCase))
+        {
+            TempData["ErrorMessage"] = "Please type DELETE to confirm permanent account deletion.";
+            return RedirectToPage();
+        }
+
+        try
+        {
+            var client = _httpClientFactory.CreateClient("StudyCordApi");
+            var payload = new
+            {
+                currentPassword = deleteCurrentPassword,
+                confirmationText = trimmedConfirmation!
+            };
+
+            var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+            var response = await client.PostAsync("api/auth/delete-account", content);
+            var json = await response.Content.ReadAsStringAsync();
+
+            if (response.IsSuccessStatusCode)
+            {
+                await AuthCookieHelper.SignOutAsync(HttpContext);
+                TempData["AuthNotice"] = "Your StudyCord account has been permanently deleted.";
+                return RedirectToPage("/Account/Login");
+            }
+
+            TempData["ErrorMessage"] = Account.AuthApiErrorParser.ExtractMessage(json) ?? "Unable to delete your account.";
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error deleting own account.");
+            TempData["ErrorMessage"] = "Could not connect to the server.";
+        }
+
+        return RedirectToPage();
+    }
+
     public string GetFullAvatarUrl(string? relativeUrl)
     {
         if (string.IsNullOrWhiteSpace(relativeUrl))

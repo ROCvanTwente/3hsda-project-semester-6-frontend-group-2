@@ -406,6 +406,35 @@
                             </button>
                         </form>
                     </div>
+
+                    <div style="margin-top: 22px; padding: 16px; border-radius: 10px; border: 1px solid rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.06);">
+                        <div style="font-weight: 700; color: #f87171; margin-bottom: 4px;">Danger Zone — Delete Account</div>
+                        <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 14px;">
+                            Permanently delete your StudyCord account, profile, friendships, and messages. Enter your password to verify your identity.
+                        </p>
+
+                        <form method="post" asp-page-handler="DeleteAccount" class="profile-settings-form"
+                              onsubmit="return confirm('Permanently delete your StudyCord account? This action cannot be undone.');">
+                            <div class="form-group">
+                                <label class="form-label" for="deleteAccountPassword">CURRENT PASSWORD (IDENTITY CONFIRMATION) *</label>
+                                <input type="password" name="deleteCurrentPassword" id="deleteAccountPassword"
+                                       class="form-control-dark" placeholder="Enter your current password" required autocomplete="current-password" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="deleteAccountConfirmText">TYPE "DELETE" TO CONFIRM *</label>
+                                <input type="text" name="deleteConfirmationText" id="deleteAccountConfirmText"
+                                       class="form-control-dark" placeholder="DELETE" required autocomplete="off" />
+                            </div>
+
+                            <div class="form-actions-bar">
+                                <button type="submit" id="btnDeleteOwnAccount" class="btn-remove-avatar" style="border-color: rgba(239, 68, 68, 0.6); color: #fca5a5;">
+                                    <span>🗑️</span>
+                                    <span>Permanently Delete My Account</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>

@@ -49,4 +49,7 @@ public static class AuthCookieHelper
             principal,
             authProperties);
     }
+
+    public static Task SignOutAsync(HttpContext httpContext) =>
+        httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
 }

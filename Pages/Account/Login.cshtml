@@ -58,6 +58,9 @@
                 <input asp-for="RememberMe" type="checkbox" class="auth-checkbox" />
                 <span>Stay signed in (7 days)</span>
             </label>
+            <a asp-page="/Account/ForgotPassword" id="linkForgotPassword" class="auth-switch-link" style="font-size: 0.84rem;">
+                Forgot password?
+            </a>
         </div>
 
         <button type="submit" id="btnLoginSubmit" class="btn-save-profile auth-submit-btn">

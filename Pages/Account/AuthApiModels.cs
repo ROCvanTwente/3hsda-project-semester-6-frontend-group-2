@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace StudyCord.Frontend.Pages.Account;
 
 public class AuthUserResponse
@@ -16,4 +18,24 @@ public class AuthApiResponse
     public string Token { get; set; } = string.Empty;
     public DateTime ExpiresAtUtc { get; set; }
     public AuthUserResponse User { get; set; } = new();
+}
+
+public static class AuthApiErrorParser
+{
+    public static string? ExtractMessage(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.TryGetProperty("message", out var msg))
+            {
+                return msg.GetString();
+            }
+        }
+        catch
+        {
+        }
+
+        return null;
+    }
 }

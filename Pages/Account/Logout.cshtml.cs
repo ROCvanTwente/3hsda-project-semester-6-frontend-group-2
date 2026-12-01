@@ -1,8 +1,7 @@
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using StudyCord.Frontend.Services;
 
 namespace StudyCord.Frontend.Pages.Account;
 
@@ -16,7 +15,7 @@ public class LogoutModel : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        await AuthCookieHelper.SignOutAsync(HttpContext);
         TempData["AuthNotice"] = "You have been signed out safely.";
         return RedirectToPage("/Account/Login");
     }
