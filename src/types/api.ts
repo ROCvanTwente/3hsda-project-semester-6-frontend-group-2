@@ -149,3 +149,39 @@ export interface AdminOverview {
   users: AdminUser[];
   servers: AdminServer[];
 }
+
+export interface ServerInviteItem {
+  id: number;
+  serverId: number;
+  code: string;
+  createdByUsername: string;
+  createdAt: string;
+  expiresAtUtc?: string | null;
+  maxUses?: number | null;
+  usesCount: number;
+  isRevoked: boolean;
+  isValid: boolean;
+  statusLabel: string;
+}
+
+export interface InvitePreviewDto {
+  code: string;
+  serverId: number;
+  serverName: string;
+  serverDescription?: string | null;
+  membersCount: number;
+  expiresAtUtc?: string | null;
+  maxUses?: number | null;
+  usesCount: number;
+  isValid: boolean;
+  statusLabel: string;
+  invalidReason?: string | null;
+  isAlreadyMember: boolean;
+}
+
+export interface JoinServerResponse {
+  alreadyMember: boolean;
+  serverId: number;
+  serverName: string;
+  message: string;
+}

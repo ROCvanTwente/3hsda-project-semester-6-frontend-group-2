@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ServerInvitesSection } from '../components/ServerInvitesSection';
 import { ApiError, apiRequest, formatUtcDate } from '../services/apiClient';
 import type { ServerMembersResponse } from '../types/api';
 
@@ -107,6 +108,7 @@ export const ManageServerPage: React.FC = () => {
   const currentUserRole = membersData?.currentUserRole ?? '';
   const canRemoveMembers = membersData?.canRemoveMembers ?? false;
   const canAssignAdmin = membersData?.canAssignAdmin ?? false;
+  const canManageInvites = ['owner', 'admin', 'moderator'].includes(currentUserRole.toLowerCase());
   const members = membersData?.members ?? [];
 
   return (
@@ -258,6 +260,10 @@ export const ManageServerPage: React.FC = () => {
           Only the server owner can promote members to administrator or revoke that role.
           Administrators can remove regular members. The server owner cannot be removed.
         </p>
+
+        {canManageInvites && serverId && (
+          <ServerInvitesSection serverId={Number(serverId)} serverName={serverName} />
+        )}
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { HubConnection, HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr';
+import { ServerInvitesSection } from '../components/ServerInvitesSection';
 import { useAuth } from '../context/AuthContext';
 import { ApiError, apiRequest, buildApiUrl, loadStoredSession } from '../services/apiClient';
 import type { ChannelItem, ChatMessage, FriendItem, ServerSummary } from '../types/api';
@@ -106,6 +107,7 @@ export const HomePage: React.FC = () => {
   const [menuOpensUp, setMenuOpensUp] = useState(false);
   const [actionModal, setActionModal] = useState<ActionModalState | null>(null);
   const [modalValue, setModalValue] = useState('');
+  const [showInviteModal, setShowInviteModal] = useState(false);
 
   const chatFeedRef = useRef<HTMLDivElement | null>(null);
   const messageTextareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -875,6 +877,18 @@ export const HomePage: React.FC = () => {
 
         {(selectedServerId || selectedChannel) && (
           <div className="room-header-right">
+            {canModerateChannel && selectedServerId && (
+              <button
+                type="button"
+                id="btnOpenInviteModal"
+                className="btn-pill-action"
+                title="Create or manage invite links"
+                onClick={() => setShowInviteModal(true)}
+              >
+                <span>🔗</span>
+                <span>Invite</span>
+              </button>
+            )}
             {canManageServerMembers && selectedServerId && (
               <Link
                 to={`/servers/${selectedServerId}/manage`}
@@ -1252,6 +1266,35 @@ export const HomePage: React.FC = () => {
               </button>
             </div>
           </section>
+        </div>
+      )}
+
+      {/* Server Invite Links Modal */}
+      {showInviteModal && selectedServerId && (
+        <div
+          id="inviteLinksModal"
+          className="modal-overlay"
+          style={{ display: 'flex', padding: 16 }}
+          onClick={() => setShowInviteModal(false)}
+        >
+          <div
+            style={{ width: '100%', maxWidth: 680, maxHeight: '90vh', overflowY: 'auto' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <ServerInvitesSection
+              serverId={selectedServerId}
+              serverName={activeServerDisplayName}
+            />
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 10 }}>
+              <button
+                type="button"
+                className="btn-back-home"
+                onClick={() => setShowInviteModal(false)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </>

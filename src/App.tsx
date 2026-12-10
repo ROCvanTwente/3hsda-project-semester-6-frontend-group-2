@@ -9,6 +9,7 @@ import { CreateServerPage } from './pages/CreateServerPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { FriendsPage } from './pages/FriendsPage';
 import { HomePage } from './pages/HomePage';
+import { InvitePage } from './pages/InvitePage';
 import { LoginPage } from './pages/LoginPage';
 import { ManageServerPage } from './pages/ManageServerPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -26,6 +27,7 @@ export const App: React.FC = () => {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/access-denied" element={<AccessDeniedPage />} />
+          <Route path="/invite/:code" element={<InvitePage />} />
 
           {/* Backward-compatible route aliases from legacy Razor paths */}
           <Route path="/Account/Login" element={<Navigate to="/login" replace />} />
