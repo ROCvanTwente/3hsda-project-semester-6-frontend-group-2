@@ -68,8 +68,18 @@ export interface ServerSummary {
   ownerId: number;
   createdAt: string;
   currentUserRole?: string | null;
+  canManageRoles?: boolean;
+  canManageChannels?: boolean;
+  canManageInvites?: boolean;
+  canKickMembers?: boolean;
   channelsCount: number;
   membersCount: number;
+}
+
+export interface CustomRoleBadge {
+  id: number;
+  name: string;
+  color: string;
 }
 
 export interface ServerMember {
@@ -77,6 +87,7 @@ export interface ServerMember {
   username: string;
   role: string;
   joinedAt: string;
+  customRoles?: CustomRoleBadge[];
 }
 
 export interface ServerMembersResponse {
@@ -84,6 +95,9 @@ export interface ServerMembersResponse {
   currentUserRole: string;
   canRemoveMembers: boolean;
   canAssignAdmin: boolean;
+  canManageRoles?: boolean;
+  canManageInvites?: boolean;
+  canManageChannels?: boolean;
   members: ServerMember[];
 }
 
@@ -95,6 +109,8 @@ export interface ChannelItem {
   serverName: string;
   currentUserId: number;
   canModerate: boolean;
+  canManageChannels?: boolean;
+  canManageInvites?: boolean;
 }
 
 export interface ChatMessage {
@@ -184,4 +200,32 @@ export interface JoinServerResponse {
   serverId: number;
   serverName: string;
   message: string;
+}
+
+export interface ServerRoleItem {
+  id: number;
+  serverId: number;
+  name: string;
+  color: string;
+  canManageRoles: boolean;
+  canManageChannels: boolean;
+  canManageInvites: boolean;
+  canKickMembers: boolean;
+  memberCount: number;
+  createdAt: string;
+}
+
+export interface ServerRolesResponse {
+  serverId: number;
+  canManageRoles: boolean;
+  roles: ServerRoleItem[];
+}
+
+export interface UpsertServerRolePayload {
+  name: string;
+  color: string;
+  canManageRoles: boolean;
+  canManageChannels: boolean;
+  canManageInvites: boolean;
+  canKickMembers: boolean;
 }
