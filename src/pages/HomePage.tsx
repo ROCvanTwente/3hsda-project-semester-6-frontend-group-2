@@ -176,7 +176,13 @@ export const HomePage: React.FC = () => {
   }, [friends]);
 
   // Derived Server / Channel state
-  const { selectedServerId, canModerateChannel, canManageServerMembers, scopedChannels } = useMemo(() => {
+  const {
+    selectedServerId,
+    canManageChannels,
+    canManageInvites,
+    canManageServerMembers,
+    scopedChannels,
+  } = useMemo(() => {
     const matchedServer = queryServerName
       ? servers.find((s) => s.name.toLowerCase() === queryServerName.toLowerCase())
       : undefined;
@@ -200,15 +206,20 @@ export const HomePage: React.FC = () => {
     const finalServer = servers.find((s) => s.id === finalServerId);
     const role = (finalServer?.currentUserRole ?? '').toLowerCase();
 
-    const canManage = role === 'owner' || role === 'admin';
-    const canMod = currentCh
-      ? currentCh.canModerate
-      : role === 'owner' || role === 'admin' || role === 'moderator';
+    const baseAdminOrOwner = role === 'owner' || role === 'admin';
+    const baseMod = baseAdminOrOwner || role === 'moderator';
+
+    const manageChannels =
+      finalServer?.canManageChannels ?? currentCh?.canManageChannels ?? currentCh?.canModerate ?? baseMod;
+    const manageInvites = finalServer?.canManageInvites ?? currentCh?.canManageInvites ?? baseMod;
+    const manageRoles = finalServer?.canManageRoles ?? baseAdminOrOwner;
+    const kickMembers = finalServer?.canKickMembers ?? baseAdminOrOwner;
 
     return {
       selectedServerId: finalServerId,
-      canModerateChannel: canMod,
-      canManageServerMembers: canManage,
+      canManageChannels: manageChannels,
+      canManageInvites: manageInvites,
+      canManageServerMembers: baseAdminOrOwner || manageRoles || kickMembers,
       scopedChannels: filtered,
     };
   }, [servers, allChannels, queryServerName, queryChannelId]);
@@ -877,7 +888,7 @@ export const HomePage: React.FC = () => {
 
         {(selectedServerId || selectedChannel) && (
           <div className="room-header-right">
-            {canModerateChannel && selectedServerId && (
+            {canManageInvites && selectedServerId && (
               <button
                 type="button"
                 id="btnOpenInviteModal"
@@ -893,10 +904,10 @@ export const HomePage: React.FC = () => {
               <Link
                 to={`/servers/${selectedServerId}/manage`}
                 className="btn-pill-action"
-                title="Manage server members"
+                title="Manage server members and roles"
               >
                 <span>⚙</span>
-                <span>Manage members</span>
+                <span>Manage server</span>
               </Link>
             )}
             {selectedChannel && (
@@ -916,7 +927,7 @@ export const HomePage: React.FC = () => {
               <section className="channel-server-group">
                 <div className="channel-server-heading">
                   <span>{queryServerName || activeServerDisplayName}</span>
-                  {canModerateChannel && (
+                  {canManageChannels && (
                     <button
                       type="button"
                       className="channel-add-button"
@@ -937,7 +948,7 @@ export const HomePage: React.FC = () => {
                 <section key={group.serverId} className="channel-server-group">
                   <div className="channel-server-heading">
                     <span>{group.serverName}</span>
-                    {canModerateChannel && selectedServerId === group.serverId && (
+                    {canManageChannels && selectedServerId === group.serverId && (
                       <button
                         type="button"
                         className="channel-add-button"
@@ -958,7 +969,7 @@ export const HomePage: React.FC = () => {
                         <span className="channel-hash">#</span>
                         <span>{ch.name}</span>
                       </Link>
-                      {canModerateChannel && ch.id === selectedChannel?.id && (
+                      {canManageChannels && ch.id === selectedChannel?.id && (
                         <>
                           <button
                             type="button"

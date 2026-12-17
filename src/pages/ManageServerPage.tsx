@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ServerInvitesSection } from '../components/ServerInvitesSection';
+import { ServerRolesSection } from '../components/ServerRolesSection';
 import { ApiError, apiRequest, formatUtcDate } from '../services/apiClient';
 import type { ServerMembersResponse } from '../types/api';
 
@@ -108,7 +109,9 @@ export const ManageServerPage: React.FC = () => {
   const currentUserRole = membersData?.currentUserRole ?? '';
   const canRemoveMembers = membersData?.canRemoveMembers ?? false;
   const canAssignAdmin = membersData?.canAssignAdmin ?? false;
-  const canManageInvites = ['owner', 'admin', 'moderator'].includes(currentUserRole.toLowerCase());
+  const canManageInvites =
+    membersData?.canManageInvites ??
+    ['owner', 'admin', 'moderator'].includes(currentUserRole.toLowerCase());
   const members = membersData?.members ?? [];
 
   return (
@@ -199,13 +202,28 @@ export const ManageServerPage: React.FC = () => {
                       <tr key={member.userId}>
                         <td>{member.username}</td>
                         <td>
-                          {member.role === 'Owner' ? (
-                            <span className="badge bg-primary">Owner</span>
-                          ) : member.role === 'Admin' ? (
-                            <span className="badge bg-success">Administrator</span>
-                          ) : (
-                            <span className="badge bg-secondary">Member</span>
-                          )}
+                          <div className="d-flex flex-wrap align-items-center gap-1">
+                            {member.role === 'Owner' ? (
+                              <span className="badge bg-primary">Owner</span>
+                            ) : member.role === 'Admin' ? (
+                              <span className="badge bg-success">Administrator</span>
+                            ) : (
+                              <span className="badge bg-secondary">Member</span>
+                            )}
+                            {(member.customRoles ?? []).map((customRole) => (
+                              <span
+                                key={customRole.id}
+                                className="badge"
+                                style={{
+                                  backgroundColor: `${customRole.color}26`,
+                                  color: customRole.color,
+                                  border: `1px solid ${customRole.color}66`,
+                                }}
+                              >
+                                {customRole.name}
+                              </span>
+                            ))}
+                          </div>
                         </td>
                         <td>{formatUtcDate(member.joinedAt)}</td>
                         {(canRemoveMembers || canAssignAdmin) && (
@@ -260,6 +278,16 @@ export const ManageServerPage: React.FC = () => {
           Only the server owner can promote members to administrator or revoke that role.
           Administrators can remove regular members. The server owner cannot be removed.
         </p>
+
+        {serverId && (
+          <ServerRolesSection
+            serverId={Number(serverId)}
+            serverName={serverName}
+            members={members}
+            currentUserRole={currentUserRole}
+            onRolesChanged={() => void loadData()}
+          />
+        )}
 
         {canManageInvites && serverId && (
           <ServerInvitesSection serverId={Number(serverId)} serverName={serverName} />
