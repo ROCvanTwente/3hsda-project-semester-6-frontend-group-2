@@ -427,6 +427,18 @@ body {
   overflow: hidden;
 }
 
+/* Keeps the create/join page scrollable inside the main workspace. */
+.center-room-area > .create-server-page {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  justify-content: flex-start;
+  align-items: center;
+}
+
 .room-header-bar {
   padding: 18px 28px 14px 28px;
   border-bottom: 1px solid var(--border-color);

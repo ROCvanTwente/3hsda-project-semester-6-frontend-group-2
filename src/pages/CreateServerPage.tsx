@@ -82,7 +82,7 @@ export const CreateServerPage: React.FC = () => {
 
   return (
     <div
-      className="modal-overlay"
+      className="modal-overlay create-server-page"
       style={{
         position: 'static',
         minHeight: '70vh',

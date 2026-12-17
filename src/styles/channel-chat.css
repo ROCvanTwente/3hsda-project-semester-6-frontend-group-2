@@ -705,3 +705,14 @@
     top: auto !important;
     bottom: 31px !important;
 }
+
+
+/* File selection and attachment display. */
+.message-file-input { display: none; }
+.message-attach-button { flex: 0 0 auto; width: 36px; height: 36px; border: 1px solid var(--border-color, #475569); border-radius: 8px; background: var(--bg-card, #1e293b); color: var(--text-primary, #fff); cursor: pointer; font-size: 1.25rem; }
+.selected-message-files, .message-attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.selected-message-file, .message-attachment { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--border-color, #475569); border-radius: 8px; background: var(--bg-card, #1e293b); color: var(--text-primary, #fff); }
+.selected-message-file span { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selected-message-file button { border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 1.1rem; }
+.message-attachment { flex-direction: column; align-items: flex-start; cursor: pointer; text-align: left; }
+.message-attachment small { color: var(--text-muted, #94a3b8); }

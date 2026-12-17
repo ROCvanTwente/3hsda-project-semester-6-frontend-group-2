@@ -101,6 +101,8 @@ export const HomePage: React.FC = () => {
   const [allChannels, setAllChannels] = useState<ChannelItem[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [messageInput, setMessageInput] = useState('');
+  // Keeps selected files ready to send with the message.
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [chatError, setChatError] = useState<string | null>(null);
   const [sendingMessage, setSendingMessage] = useState(false);
   const [openMenuMessageId, setOpenMenuMessageId] = useState<number | null>(null);
@@ -111,6 +113,8 @@ export const HomePage: React.FC = () => {
 
   const chatFeedRef = useRef<HTMLDivElement | null>(null);
   const messageTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+  // Opens the device file picker.
+  const messageFileInputRef = useRef<HTMLInputElement | null>(null);
   const signalRConnectionRef = useRef<HubConnection | null>(null);
 
   const loadFriends = useCallback(async () => {
@@ -220,6 +224,11 @@ export const HomePage: React.FC = () => {
     }
     return scopedChannels[0] ?? null;
   }, [scopedChannels, queryChannelId]);
+
+  // Prevents files selected for one channel from carrying over to another.
+  useEffect(() => {
+    setSelectedFiles([]);
+  }, [selectedChannel?.id]);
 
   const activeServerDisplayName =
     selectedChannel?.serverName || queryServerName || 'StudyCord';
@@ -416,13 +425,66 @@ export const HomePage: React.FC = () => {
     });
   };
 
+  // Checks file types and sizes before adding them to the selection.
+  const handleSelectMessageFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    const allowed = [".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".txt", ".csv", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".zip"];
+    const validFiles: File[] = [];
+
+    for (const file of files) {
+      const extension = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
+      if (!allowed.includes(extension)) {
+        setChatError(`File type for '${file.name}' is not allowed.`);
+      } else if (file.size > 10 * 1024 * 1024) {
+        setChatError(`'${file.name}' is larger than 10 MB.`);
+      } else {
+        validFiles.push(file);
+      }
+    }
+
+    setSelectedFiles((current) => {
+      const combined = [...current, ...validFiles];
+      if (combined.length > 5) {
+        setChatError("You can attach up to 5 files per message.");
+        return combined.slice(0, 5);
+      }
+      return combined;
+    });
+    e.target.value = "";
+  };
+
+  // Removes a file before the message is sent.
+  const handleRemoveMessageFile = (indexToRemove: number) => {
+    setSelectedFiles((current) => current.filter((_, index) => index !== indexToRemove));
+  };
+
+  // Downloads an attachment through the authenticated API.
+  const handleDownloadAttachment = async (attachmentId: number, fileName: string) => {
+    try {
+      const session = loadStoredSession();
+      const response = await fetch(buildApiUrl(`/api/messages/attachments/${attachmentId}/download`), {
+        headers: session?.token ? { Authorization: `Bearer ${session.token}` } : {},
+      });
+      if (!response.ok) throw new Error("Unable to download this file.");
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setChatError(err instanceof Error ? err.message : "Unable to download this file.");
+    }
+  };
+
   const handleSendMessage = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!selectedChannel) return;
 
     const trimmed = messageInput.trim();
-    if (!trimmed) {
-      setChatError('A message cannot be empty.');
+    if (!trimmed && selectedFiles.length === 0) {
+      setChatError('Add a message or select at least one file.');
       messageTextareaRef.current?.focus();
       return;
     }
@@ -430,12 +492,16 @@ export const HomePage: React.FC = () => {
     setSendingMessage(true);
     setChatError(null);
     try {
-      const created = await apiRequest<ChatMessage>(`/api/messages/channel/${selectedChannel.id}`, {
+      const formData = new FormData();
+      formData.append("content", trimmed || "Shared file(s)");
+      selectedFiles.forEach((file) => formData.append("files", file));
+      const created = await apiRequest<ChatMessage>(`/api/messages/channel/${selectedChannel.id}/with-files`, {
         method: 'POST',
-        body: JSON.stringify({ content: trimmed }),
+        body: formData,
       });
       setMessages((prev) => (prev.some((m) => m.id === created.id) ? prev : [...prev, created]));
       setMessageInput('');
+      setSelectedFiles([]);
       if (messageTextareaRef.current) {
         messageTextareaRef.current.style.height = 'auto';
       }
@@ -1110,6 +1176,16 @@ export const HomePage: React.FC = () => {
                                 <span className="message-edited-inline">(edited)</span>
                               )}
                             </div>
+                            {message.attachments?.length > 0 && (
+                              <div className="message-attachments">
+                                {message.attachments.map((attachment) => (
+                                  <button key={attachment.id} type="button" className="message-attachment" onClick={() => void handleDownloadAttachment(attachment.id, attachment.fileName)}>
+                                    <span>📎 {attachment.fileName}</span>
+                                    <small>{(attachment.fileSize / 1024 / 1024).toFixed(2)} MB · Download</small>
+                                  </button>
+                                ))}
+                              </div>
+                            )}
                           </div>
 
                           {message.canManage && (
@@ -1167,6 +1243,9 @@ export const HomePage: React.FC = () => {
                 id="messageForm"
               >
                 <div className="room-input-bar message-input-bar">
+                  {/* Lets users choose files from their device. */}
+                  <input ref={messageFileInputRef} className="message-file-input" type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip" onChange={handleSelectMessageFiles} aria-label="Select files to attach" />
+                  <button type="button" className="message-attach-button" onClick={() => messageFileInputRef.current?.click()} title="Add files" aria-label="Add files">＋</button>
                   <textarea
                     id="messageInput"
                     ref={messageTextareaRef}
@@ -1199,6 +1278,16 @@ export const HomePage: React.FC = () => {
                     ➤
                   </button>
                 </div>
+                {selectedFiles.length > 0 && (
+                  <div className="selected-message-files">
+                    {selectedFiles.map((file, index) => (
+                      <div className="selected-message-file" key={`${file.name}-${file.size}-${index}`}>
+                        <span>{file.name}</span>
+                        <button type="button" onClick={() => handleRemoveMessageFile(index)} aria-label={`Remove ${file.name}`}>×</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <p id="messageError" className="message-error" role="alert">
                   {chatError}
                 </p>

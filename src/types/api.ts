@@ -97,6 +97,13 @@ export interface ChannelItem {
   canModerate: boolean;
 }
 
+export interface MessageAttachment {
+  id: number;
+  fileName: string;
+  fileSize: number;
+  contentType: string;
+}
+
 export interface ChatMessage {
   id: number;
   channelId: number;
@@ -107,6 +114,7 @@ export interface ChatMessage {
   editedAt?: string | null;
   isOwnMessage: boolean;
   canManage: boolean;
+  attachments: MessageAttachment[];
 }
 
 export interface AdminStats {
